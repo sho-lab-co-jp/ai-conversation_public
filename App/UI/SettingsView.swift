@@ -7,6 +7,11 @@ struct SettingsView: View {
     /// 完了を押す前に、入力中のキーを捨てないための控え。
     @State private var apiKeyDraft = ""
     @State private var apiKeyDraftReady = false
+    #if os(iOS)
+    @State private var callReminders: [CallReminder] = []
+    @State private var reminderDraft = Date()
+    @State private var reminderMessage: String?
+    #endif
 
     private static let styleNames = ["Neutral": "ふつう", "Happy": "うれしい", "Sad": "かなしい", "Angry": "おこっている",
                                      "Fear": "こわがっている", "Disgust": "いやがっている", "Surprise": "おどろいている"]
@@ -34,6 +39,31 @@ struct SettingsView: View {
                          ? "待つ時間を短くすると返事が早くなりますが、考えながら話すと途中で区切られやすくなります。割り込みをオンにすると、エコーキャンセルを使い、AI が話している間もマイクで聞き続けます（次に会話を始めたときから有効）。受話器をオンにすると、電話のように耳元のスピーカーから聞こえます。イヤホンを付けているときはイヤホンのままです。"
                          : "待つ時間を短くすると返事が早くなりますが、考えながら話すと途中で区切られやすくなります。割り込みをオンにすると、エコーキャンセルを使い、AI が話している間もマイクで聞き続けます（次に会話を始めたときから有効）。")
                 }
+
+                #if os(iOS)
+                Section {
+                    if callReminders.isEmpty {
+                        Text("まだありません").foregroundStyle(.secondary)
+                    }
+                    ForEach(callReminders) { reminder in
+                        Text(reminder.label).monospacedDigit()
+                    }
+                    .onDelete(perform: deleteReminders)
+                    DatePicker("追加する時刻", selection: $reminderDraft, displayedComponents: .hourAndMinute)
+                    Button("この時刻を追加") { Task { await addReminder() } }
+                    if let reminderMessage {
+                        Text(reminderMessage)
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                } header: {
+                    Text("声をかける時刻")
+                } footer: {
+                    Text(engine.canUseReceiver
+                         ? "毎日、指定した時刻に通知します。通知をタップすると、新しい会話が受話器から始まり、AI から先に話しかけます。"
+                         : "毎日、指定した時刻に通知します。通知をタップすると、新しい会話が始まり、AI から先に話しかけます。")
+                }
+                #endif
 
                 Section("声") {
                     if engine.voice.styles.isEmpty {
@@ -130,6 +160,9 @@ struct SettingsView: View {
             variant = settings.commonVariant
             apiKeyDraft = settings.apiKeyOverride
             apiKeyDraftReady = true
+            #if os(iOS)
+            callReminders = CallReminderStore.load()
+            #endif
         }
         .onDisappear {
             guard apiKeyDraftReady else { return }
@@ -150,4 +183,30 @@ struct SettingsView: View {
         }
         engine.refreshDailyAllowance()
     }
+
+    #if os(iOS)
+    private func addReminder() async {
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: reminderDraft)
+        guard let hour = parts.hour, let minute = parts.minute else { return }
+        guard await CallNotifier.ensureAuthorization() else {
+            reminderMessage = "通知が許可されていません。設定アプリで、このアプリの通知を許可してください。"
+            return
+        }
+        guard let updated = CallReminder.adding(CallReminder(hour: hour, minute: minute), to: callReminders) else {
+            reminderMessage = "その時刻はすでに入っています。"
+            return
+        }
+        callReminders = updated
+        CallReminderStore.save(callReminders)
+        reminderMessage = nil
+        await CallNotifier.sync(callReminders)
+    }
+
+    private func deleteReminders(at offsets: IndexSet) {
+        callReminders.remove(atOffsets: offsets)
+        CallReminderStore.save(callReminders)
+        reminderMessage = nil
+        Task { await CallNotifier.sync(callReminders) }
+    }
+    #endif
 }

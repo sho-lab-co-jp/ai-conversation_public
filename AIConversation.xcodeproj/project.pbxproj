@@ -32,10 +32,14 @@
 		50B29DBD7BF71E8AA87E22A6 /* EchoFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AE0A97A2A6B21DEC7E6C5B2 /* EchoFilter.swift */; };
 		570D819EFF6DAC615B79127E /* OrbView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4EA3D68DC4E1FD2D986529 /* OrbView.swift */; };
 		57965A97B3E9EF389FDCAF36 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 015A99A6D5F811DE03F59DD1 /* Theme.swift */; };
+		58E4BEF23CF2AD50CBFA6CB0 /* CallReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D821B0CC39B9F8C748C196C0 /* CallReminder.swift */; };
+		5994054D3009E81B751AD08A /* CallReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D821B0CC39B9F8C748C196C0 /* CallReminder.swift */; };
 		5B63EC7A5F8F8AFD124E0E6A /* AIConversationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2102766F9D496B6E580658 /* AIConversationApp.swift */; };
+		6090C1CDFED57F1AF50E6D8D /* CallReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D821B0CC39B9F8C748C196C0 /* CallReminder.swift */; };
 		620D8E8B8C8E94A5E9433B77 /* TurnDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA5A4B42710726F9E60D5E2 /* TurnDetector.swift */; };
 		62709E3FA505C3AABF1CDF44 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE7443DEEB0F6F6138693009 /* HistoryView.swift */; };
 		650FE66F05F2A583827BADDE /* TurnDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA5A4B42710726F9E60D5E2 /* TurnDetector.swift */; };
+		67A2F271C0757803E472C37D /* CallNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3197B1FDDD075BBB6410A0C6 /* CallNotifier.swift */; };
 		6EDE3AC77845D16AE7770F37 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16CD40F2EC40A850C9BB5104 /* SetupView.swift */; };
 		7706883AB3BF3EC38F0C1FB5 /* LiveTranscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51B33F237E44C1344C5752A6 /* LiveTranscript.swift */; };
 		7AD59F664FF7D7CC010F93A4 /* SpeechTextCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79737D8C975CA71EE65F809D /* SpeechTextCleaner.swift */; };
@@ -77,6 +81,7 @@
 		F1B6DC85A2EFBC4C0AE7B3C6 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF3FE0894E95B734130A37F /* AppSettings.swift */; };
 		F4F3C515CF50966F963E0922 /* AudioIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = D84D1DE6CA9FFAE2FBD1015D /* AudioIO.swift */; };
 		F56989004F836C8AEFC03DEF /* SpeechTextCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79737D8C975CA71EE65F809D /* SpeechTextCleaner.swift */; };
+		F7B9C20A244C68CBD2D4A8A1 /* CallNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3197B1FDDD075BBB6410A0C6 /* CallNotifier.swift */; };
 		FC0AB39C1163845B81D26D71 /* ConversationHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D12ADDA88092C5B72D2D7BC /* ConversationHistory.swift */; };
 		FC2320092D6611A70FC7BB3B /* OrbView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4EA3D68DC4E1FD2D986529 /* OrbView.swift */; };
 /* End PBXBuildFile section */
@@ -91,6 +96,7 @@
 		1FF3FE0894E95B734130A37F /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		29D83FB773895AE1BBD81CEA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2DA5A4B42710726F9E60D5E2 /* TurnDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnDetector.swift; sourceTree = "<group>"; };
+		3197B1FDDD075BBB6410A0C6 /* CallNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallNotifier.swift; sourceTree = "<group>"; };
 		389B10987044961FFF5BEF27 /* VoiceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceEngine.swift; sourceTree = "<group>"; };
 		51B33F237E44C1344C5752A6 /* LiveTranscript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTranscript.swift; sourceTree = "<group>"; };
 		620E653E86D8499E88870EB1 /* GeminiTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiTypes.swift; sourceTree = "<group>"; };
@@ -110,6 +116,7 @@
 		B80DC7DE058BC03FBED63701 /* HedgedStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HedgedStream.swift; sourceTree = "<group>"; };
 		C3E30EEE0C22A066A4354446 /* ConversationLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationLog.swift; sourceTree = "<group>"; };
 		C84C97507BBAE9E098E2050C /* ModelStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelStore.swift; sourceTree = "<group>"; };
+		D821B0CC39B9F8C748C196C0 /* CallReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallReminder.swift; sourceTree = "<group>"; };
 		D84D1DE6CA9FFAE2FBD1015D /* AudioIO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioIO.swift; sourceTree = "<group>"; };
 		DA12566F55261555401CCFAD /* GeminiClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiClient.swift; sourceTree = "<group>"; };
 		E8B5CBD86606706C9C7E2405 /* AIConversation-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "AIConversation-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -151,6 +158,7 @@
 			isa = PBXGroup;
 			children = (
 				1FF3FE0894E95B734130A37F /* AppSettings.swift */,
+				3197B1FDDD075BBB6410A0C6 /* CallNotifier.swift */,
 				AA527BECCC57BC8E9882883A /* ConversationEngine.swift */,
 				C3E30EEE0C22A066A4354446 /* ConversationLog.swift */,
 				AE74C8E1EA02B3ED6003268B /* SelfTest.swift */,
@@ -218,6 +226,7 @@
 		E572A78EB35E15EABDD0E495 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				D821B0CC39B9F8C748C196C0 /* CallReminder.swift */,
 				8D12ADDA88092C5B72D2D7BC /* ConversationHistory.swift */,
 				B0101D07439CE2F043D20076 /* DailyTalkAllowance.swift */,
 				0AE0A97A2A6B21DEC7E6C5B2 /* EchoFilter.swift */,
@@ -425,6 +434,8 @@
 				B368FD78EE50579980B51427 /* AIConversationApp.swift in Sources */,
 				F1B6DC85A2EFBC4C0AE7B3C6 /* AppSettings.swift in Sources */,
 				F4F3C515CF50966F963E0922 /* AudioIO.swift in Sources */,
+				67A2F271C0757803E472C37D /* CallNotifier.swift in Sources */,
+				5994054D3009E81B751AD08A /* CallReminder.swift in Sources */,
 				94CAC0B27E16EE9A0DEFA0D1 /* ConversationEngine.swift in Sources */,
 				2805E5F796A2445A8243A2F8 /* ConversationHistory.swift in Sources */,
 				D8B054435A1473207E798436 /* ConversationLog.swift in Sources */,
@@ -457,6 +468,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6090C1CDFED57F1AF50E6D8D /* CallReminder.swift in Sources */,
 				4D1EFA05B8A33B6F16C87A7C /* ConversationHistory.swift in Sources */,
 				EB9A56E91A4E4A3DBD08B278 /* CoreTests.swift in Sources */,
 				9C975858F9D97A90332BB0CF /* DailyTalkAllowance.swift in Sources */,
@@ -479,6 +491,8 @@
 				5B63EC7A5F8F8AFD124E0E6A /* AIConversationApp.swift in Sources */,
 				2BCBFAF512B3150BC716DFCA /* AppSettings.swift in Sources */,
 				DB23251EDC0A7BA7F122F1FE /* AudioIO.swift in Sources */,
+				F7B9C20A244C68CBD2D4A8A1 /* CallNotifier.swift in Sources */,
+				58E4BEF23CF2AD50CBFA6CB0 /* CallReminder.swift in Sources */,
 				4321197F68DD3884FD64E734 /* ConversationEngine.swift in Sources */,
 				FC0AB39C1163845B81D26D71 /* ConversationHistory.swift in Sources */,
 				BAFE3811085FF8DFFA27B112 /* ConversationLog.swift in Sources */,

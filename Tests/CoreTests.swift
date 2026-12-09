@@ -338,6 +338,9 @@ struct ConversationHistoryTests {
         let long = HistoryMessage(id: UUID(), role: .user, text: String(repeating: "あ", count: 40))
         #expect(HistoryConversation.title(from: [long]) == String(repeating: "あ", count: 28) + "…")
         #expect(HistoryConversation.title(from: [HistoryMessage(id: UUID(), role: .notice, text: "だけ")]) == "会話")
+        #expect(HistoryConversation.title(from: [
+            HistoryMessage(id: UUID(), role: .assistant, text: "おはよう。よく眠れた？")
+        ]) == "おはよう。よく眠れた？")
     }
 
     @Test("新しい会話が先頭になり、空の会話は残さない")
@@ -391,6 +394,33 @@ struct ConversationHistoryTests {
         #expect(loaded.usage == GeminiUsage())
         #expect(loaded.usage.costLabel == nil)
         #expect(loaded.title == "こんにちは")
+    }
+}
+
+@Suite("声をかける時刻")
+struct CallReminderTests {
+    @Test("時刻順に足し、同じ時刻は足さない")
+    func addsInOrderWithoutDuplicates() {
+        let morning = CallReminder(hour: 8, minute: 5)
+        let night = CallReminder(hour: 21, minute: 30)
+        let noon = CallReminder(hour: 12, minute: 0)
+        let once = CallReminder.adding(night, to: [])
+        let twice = CallReminder.adding(morning, to: once ?? [])
+        let thrice = CallReminder.adding(noon, to: twice ?? [])
+        #expect(thrice?.map(\.label) == ["08:05", "12:00", "21:30"])
+        #expect(CallReminder.adding(CallReminder(hour: 8, minute: 5), to: thrice ?? []) == nil)
+        #expect(CallReminder.adding(CallReminder(hour: 24, minute: 0), to: []) == nil)
+        #expect(morning.notificationID == "call-08-05")
+    }
+
+    @Test("保存して読み戻す")
+    func storesTimes() {
+        let defaults = UserDefaults(suiteName: "call-reminder-\(UUID().uuidString)")!
+        let items = [CallReminder(hour: 7, minute: 15), CallReminder(hour: 22, minute: 0)]
+        CallReminderStore.save(items, to: defaults)
+        #expect(CallReminderStore.load(from: defaults).map(\.label) == ["07:15", "22:00"])
+        CallReminderStore.save([CallReminder(hour: 99, minute: 0)], to: defaults)
+        #expect(CallReminderStore.load(from: defaults).isEmpty)
     }
 }
 

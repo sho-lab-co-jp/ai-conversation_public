@@ -293,7 +293,7 @@ final class ConversationEngine {
 
     // MARK: 会話の開始・終了
 
-    func startConversation() async {
+    func startConversation(startListening: Bool = true) async {
         guard isReady, !isActive else { return }
         errorMessage = nil
         guard hasAPIKey else {
@@ -321,8 +321,34 @@ final class ConversationEngine {
             touchHistory()
         }
         activate()
-        await listen()
+        if startListening { await listen() }
     }
+
+    /// 通知から出た電話。新しい会話を受話器で始め、AI から先に話しかける。
+    func startIncomingCall() async {
+        guard isReady else { return }
+        errorMessage = nil
+        guard hasAPIKey else {
+            errorMessage = GeminiClientError.missingAPIKey.localizedDescription
+            return
+        }
+        guard !refuseIfDailyAllowanceExhausted() else { return }
+        guard await Self.requestMicrophone() else {
+            errorMessage = "マイクの使用が許可されていません。設定でこのアプリのマイクを許可してください。"
+            return
+        }
+        if canUseReceiver { setPlayThroughReceiver(true) }
+        await beginNewConversation()
+        await startConversation(startListening: false)
+        guard isActive else { return }
+        turnSource = "incoming-call"
+        let record = TurnRecord(index: records.count + 1, source: turnSource, userText: "", replyText: "")
+        await respond(to: Self.incomingGreetingPrompt, record: record, startedAt: now)
+    }
+
+    private static let incomingGreetingPrompt = """
+    相手はいま通知から電話に出たところで、まだ何も話していません。あなたから先に話しかけて、会話を始めてください。今の時刻に合う短い挨拶を1〜2文で。最後に、答えやすい質問を1つだけ添えてください。
+    """
 
     func stopConversation() async {
         guard isActive || audio.isRunning else { return }

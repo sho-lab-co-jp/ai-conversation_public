@@ -24,9 +24,13 @@ struct HistoryConversation: Equatable, Identifiable, Sendable {
     var title: String { Self.title(from: messages) }
 
     static func title(from messages: [HistoryMessage]) -> String {
-        let text = messages.first { $0.role == .user }?.text
-            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !text.isEmpty else { return "会話" }
+        func line(_ role: HistoryMessage.Role) -> String? {
+            let text = messages.first { $0.role == role }?.text
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return text.isEmpty ? nil : text
+        }
+        // 相手がまだ話していない電話では、AI の最初の挨拶をタイトルにする。
+        guard let text = line(.user) ?? line(.assistant) else { return "会話" }
         let limit = 28
         guard text.count > limit else { return text }
         return String(text.prefix(limit)) + "…"

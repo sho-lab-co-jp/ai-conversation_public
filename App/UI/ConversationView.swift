@@ -7,6 +7,8 @@ struct ConversationView: View {
     @State private var showingHistory = false
     @State private var showingStartChoice = false
     @State private var showingGeminiConsent = false
+    /// 通知から来た電話を、同意のあとに始める。
+    @State private var incomingCallWaitsForConsent = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -23,16 +25,31 @@ struct ConversationView: View {
         .onChange(of: showingSettings) { _, showing in
             if !showing { engine.refreshDailyAllowance() }
         }
+        .onReceive(NotificationCenter.default.publisher(for: IncomingCallCenter.notification)) { _ in
+            handleIncomingCall()
+        }
+        .task { handleIncomingCall() }
         .sheet(isPresented: $showingSettings) {
             SettingsView(engine: engine)
         }
         .sheet(isPresented: $showingHistory) {
             HistoryView(engine: engine)
         }
-        .sheet(isPresented: $showingGeminiConsent) {
+        .sheet(isPresented: $showingGeminiConsent, onDismiss: {
+            if incomingCallWaitsForConsent, !engine.settings.allowsGeminiSharing {
+                incomingCallWaitsForConsent = false
+                IncomingCallCenter.shared.consume()
+            }
+        }) {
             GeminiConsentSheet(engine: engine) {
                 showingGeminiConsent = false
-                beginAfterConsent()
+                if incomingCallWaitsForConsent {
+                    incomingCallWaitsForConsent = false
+                    IncomingCallCenter.shared.consume()
+                    Task { await engine.startIncomingCall() }
+                } else {
+                    beginAfterConsent()
+                }
             }
         }
     }
@@ -245,6 +262,21 @@ struct ConversationView: View {
         .padding(.bottom, 20)
         .frame(maxWidth: .infinity)
         .background(.bar)
+    }
+
+    /// 通知のタップ。準備ができていなければ、印を残してあとでやり直す。
+    private func handleIncomingCall() {
+        guard IncomingCallCenter.shared.pending, engine.isReady else { return }
+        showingSettings = false
+        showingHistory = false
+        showingStartChoice = false
+        if !engine.settings.allowsGeminiSharing {
+            incomingCallWaitsForConsent = true
+            showingGeminiConsent = true
+            return
+        }
+        IncomingCallCenter.shared.consume()
+        Task { await engine.startIncomingCall() }
     }
 
     /// 会話中は止める。まだ同意がなければ確認する。記録が残っていれば、続けるか新しく始めるかを選ぶ。
