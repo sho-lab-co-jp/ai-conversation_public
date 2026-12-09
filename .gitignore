@@ -1,2 +1,9 @@
-.cursorindexingignore
+.env
+.DS_Store
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.swiftpm/
 .specstory/
+.cursorindexingignore

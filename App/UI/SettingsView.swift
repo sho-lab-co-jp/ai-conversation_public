@@ -1,0 +1,130 @@
+import SwiftUI
+
+struct SettingsView: View {
+    let engine: ConversationEngine
+    @Environment(\.dismiss) private var dismiss
+    @State private var variant: CommonModelVariant = .float32
+
+    private static let styleNames = ["Neutral": "ふつう", "Happy": "うれしい", "Sad": "かなしい", "Angry": "おこっている",
+                                     "Fear": "こわがっている", "Disgust": "いやがっている", "Surprise": "おどろいている"]
+
+    var body: some View {
+        @Bindable var settings = engine.settings
+        NavigationStack {
+            Form {
+                Section {
+                    VStack(alignment: .leading) {
+                        Text("話し終わりを待つ時間：\(settings.silenceTimeout, specifier: "%.1f")秒")
+                        Slider(value: $settings.silenceTimeout, in: 0.5...2.5, step: 0.1)
+                    }
+                    Toggle("AI の話に割り込めるようにする", isOn: $settings.bargeIn)
+                    if engine.canUseReceiver {
+                        Toggle("受話器から聞く", isOn: Binding(
+                            get: { settings.playThroughReceiver },
+                            set: { engine.setPlayThroughReceiver($0) }
+                        ))
+                    }
+                } header: {
+                    Text("会話")
+                } footer: {
+                    Text(engine.canUseReceiver
+                         ? "待つ時間を短くすると返事が早くなりますが、考えながら話すと途中で区切られやすくなります。割り込みをオンにすると、エコーキャンセルを使い、AI が話している間もマイクで聞き続けます（次に会話を始めたときから有効）。受話器をオンにすると、電話のように耳元のスピーカーから聞こえます。イヤホンを付けているときはイヤホンのままです。"
+                         : "待つ時間を短くすると返事が早くなりますが、考えながら話すと途中で区切られやすくなります。割り込みをオンにすると、エコーキャンセルを使い、AI が話している間もマイクで聞き続けます（次に会話を始めたときから有効）。")
+                }
+
+                Section("声") {
+                    if engine.voice.styles.isEmpty {
+                        Text("準備が終わると選べます").foregroundStyle(.secondary)
+                    } else {
+                        Picker("話し方", selection: $settings.voiceStyle) {
+                            ForEach(engine.voice.styles, id: \.self) { style in
+                                Text(Self.styleNames[style] ?? style).tag(style)
+                            }
+                        }
+                    }
+                    VStack(alignment: .leading) {
+                        Text("話す速さ：\(settings.speechSpeed, specifier: "%.2f")倍")
+                        Slider(value: $settings.speechSpeed, in: 0.7...3.0, step: 0.05)
+                    }
+                }
+
+                Section {
+                    TextEditor(text: $settings.systemPrompt)
+                        .frame(minHeight: 160)
+                        .font(.callout)
+                    Button("最初の内容に戻す") {
+                        settings.systemPrompt = AppSettings.defaultSystemPrompt
+                    }
+                } header: {
+                    Text("AI のキャラクター（Gemini への指示）")
+                } footer: {
+                    Text("口調や役割を自由に書き換えられます。読み上げるため、短く話すよう指示しておくのがおすすめです。")
+                }
+
+                Section {
+                    SecureField("自分の APIキー（空でも使えます）", text: $settings.apiKeyOverride)
+                        .textContentType(.password)
+                        .autocorrectionDisabled()
+                    TextField("モデル名", text: $settings.modelName, prompt: Text(GeminiClient.defaultModel))
+                        .autocorrectionDisabled()
+                    LabeledContent("使用中のモデル", value: settings.effectiveModel)
+                    LabeledContent("APIキー", value: engine.hasAPIKey ? "設定済み" : "未設定")
+                } header: {
+                    Text("Gemini")
+                } footer: {
+                    Text("入力したキーは、この端末のキーチェーンに保存されます。自分のキーを入れると、1日15分の上限が外れ、料金はそのキーのアカウントにかかります。空のままなら、1日15分まで話せます。")
+                }
+
+                Section {
+                    Picker("共通モデルの版", selection: $variant) {
+                        ForEach(CommonModelVariant.allCases) { Text($0.label).tag($0) }
+                    }
+                    if variant != settings.commonVariant {
+                        Button("この版に切り替える（読み込み直し）") {
+                            Task {
+                                await engine.invalidatePreparation()
+                                settings.commonVariant = variant
+                                dismiss()
+                            }
+                        }
+                    }
+                } header: {
+                    Text("声のモデル")
+                } footer: {
+                    Text("FP32 は準備が速く、INT8 は容量が小さめです。切り替えると、未取得の版はダウンロードします。")
+                }
+
+                Section {
+                    Link("プライバシーポリシー", destination: AppSettings.privacyPolicyURL)
+                    Toggle("文字を Gemini に送ることに同意する", isOn: $settings.allowsGeminiSharing)
+                } header: {
+                    Text("プライバシー")
+                } footer: {
+                    Text("同意すると、文字になった発言、直近の会話、キャラクターの指示、いまの日時を Google の Gemini に送ります。声そのものは端末の外に出ません。オフにすると、次に会話を始めるときに、もう一度確認します。")
+                }
+
+                Section("ライセンス") {
+                    Text("音声合成：SBV2 Core ML（AGPL-3.0）\n声：JVNV F1 JP-Extra／共通 BERT（CC BY-SA 4.0）\n読み・辞書：Open JTalk・MeCab・辞書（修正 BSD）ほか")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    NavigationLink("オープンソースライセンスの詳細") {
+                        LicensesView()
+                    }
+                }
+            }
+            .formStyle(.grouped)
+            .navigationTitle("設定")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完了") { dismiss() }
+                }
+            }
+        }
+        .onAppear { variant = settings.commonVariant }
+        .onChange(of: settings.voiceStyle) { _, _ in engine.applyVoiceSettings() }
+        .onChange(of: settings.speechSpeed) { _, _ in engine.applyVoiceSettings() }
+        #if os(macOS)
+        .frame(minWidth: 480, minHeight: 620)
+        #endif
+    }
+}

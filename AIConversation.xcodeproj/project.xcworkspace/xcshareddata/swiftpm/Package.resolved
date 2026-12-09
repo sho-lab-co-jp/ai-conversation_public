@@ -1,0 +1,15 @@
+{
+  "originHash" : "3c13bad055c6d324993dbee21b52744ac770861f8efd1a09d296e3cc0a21a32b",
+  "pins" : [
+    {
+      "identity" : "sbv2-coreml",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Corvelis/sbv2-coreml.git",
+      "state" : {
+        "revision" : "08ee64894316db0341163622f436e536f7de074c",
+        "version" : "0.2.0"
+      }
+    }
+  ],
+  "version" : 3
+}
