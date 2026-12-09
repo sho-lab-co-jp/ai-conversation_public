@@ -36,9 +36,9 @@ enum CallNotifier {
                 || settings.authorizationStatus == .ephemeral else { return }
         for item in items where item.isValid {
             let content = UNMutableNotificationContent()
-            content.title = "AIと会話"
-            content.body = "タップすると、電話のように会話が始まります。"
-            content.sound = .default
+            content.title = "☎️ AIちゃんから電話です♪"
+            content.body = "AIちゃんが話したいそうです。タップしてスマホを10秒程 耳にあて続けると、AIちゃんがあなたに話しかけます。"
+            content.sound = UNNotificationSound(named: UNNotificationSoundName("incoming-call.caf"))
             content.userInfo = ["action": action]
             var components = DateComponents()
             components.hour = item.hour

@@ -413,6 +413,20 @@ struct CallReminderTests {
         #expect(morning.notificationID == "call-08-05")
     }
 
+    @Test("時刻を変え、他と同じ時刻にはしない")
+    func replacesTimeWithoutDuplicates() {
+        let morning = CallReminder(hour: 8, minute: 5)
+        let night = CallReminder(hour: 21, minute: 30)
+        let items = [morning, night]
+        let earlier = CallReminder.replacing(night.id, hour: 7, minute: 0, in: items)
+        #expect(earlier?.map(\.label) == ["07:00", "08:05"])
+        #expect(earlier?.first?.id == night.id)
+        #expect(CallReminder.replacing(night.id, hour: 8, minute: 5, in: items) == nil)
+        #expect(CallReminder.replacing(night.id, hour: 24, minute: 0, in: items) == nil)
+        #expect(CallReminder.replacing(UUID(), hour: 9, minute: 0, in: items) == nil)
+        #expect(CallReminder.replacing(night.id, hour: 21, minute: 30, in: items)?.map(\.id) == [morning.id, night.id])
+    }
+
     @Test("保存して読み戻す")
     func storesTimes() {
         let defaults = UserDefaults(suiteName: "call-reminder-\(UUID().uuidString)")!

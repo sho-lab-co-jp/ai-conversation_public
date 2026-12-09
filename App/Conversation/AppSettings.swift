@@ -42,7 +42,7 @@ final class AppSettings {
         systemPrompt = defaults.string(forKey: Keys.systemPrompt) ?? Self.defaultSystemPrompt
         voiceStyle = defaults.string(forKey: Keys.voiceStyle) ?? "Neutral"
         speechSpeed = defaults.object(forKey: Keys.speechSpeed) as? Double ?? 1.0
-        silenceTimeout = defaults.object(forKey: Keys.silenceTimeout) as? Double ?? 0.9
+        silenceTimeout = defaults.object(forKey: Keys.silenceTimeout) as? Double ?? 1.0
         // 起動引数 --barge-in は、その起動のあいだだけ割り込みをオンにする（設定は書き換えない）
         bargeIn = defaults.bool(forKey: Keys.bargeIn) || ProcessInfo.processInfo.arguments.contains("--barge-in")
         playThroughReceiver = defaults.bool(forKey: Keys.playThroughReceiver)

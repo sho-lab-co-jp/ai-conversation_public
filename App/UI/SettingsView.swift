@@ -11,6 +11,8 @@ struct SettingsView: View {
     @State private var callReminders: [CallReminder] = []
     @State private var reminderDraft = Date()
     @State private var reminderMessage: String?
+    @State private var editingReminderID: UUID?
+    @State private var editDraft = Date()
     #endif
 
     private static let styleNames = ["Neutral": "ふつう", "Happy": "うれしい", "Sad": "かなしい", "Angry": "おこっている",
@@ -46,7 +48,24 @@ struct SettingsView: View {
                         Text("まだありません").foregroundStyle(.secondary)
                     }
                     ForEach(callReminders) { reminder in
-                        Text(reminder.label).monospacedDigit()
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text(reminder.label).monospacedDigit()
+                                Spacer()
+                                Button(editingReminderID == reminder.id ? "閉じる" : "編集") {
+                                    toggleEditor(for: reminder)
+                                }
+                                .buttonStyle(.borderless)
+                                Button("削除", role: .destructive) {
+                                    deleteReminder(reminder)
+                                }
+                                .buttonStyle(.borderless)
+                            }
+                            if editingReminderID == reminder.id {
+                                DatePicker("新しい時刻", selection: $editDraft, displayedComponents: .hourAndMinute)
+                                Button("この時刻に変更") { Task { await commitEdit() } }
+                            }
+                        }
                     }
                     .onDelete(perform: deleteReminders)
                     DatePicker("追加する時刻", selection: $reminderDraft, displayedComponents: .hourAndMinute)
@@ -203,11 +222,53 @@ struct SettingsView: View {
         await CallNotifier.sync(callReminders)
     }
 
+    private func toggleEditor(for reminder: CallReminder) {
+        if editingReminderID == reminder.id {
+            editingReminderID = nil
+            return
+        }
+        editDraft = Self.date(hour: reminder.hour, minute: reminder.minute)
+        editingReminderID = reminder.id
+        reminderMessage = nil
+    }
+
+    private func commitEdit() async {
+        guard let editingReminderID else { return }
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: editDraft)
+        guard let hour = parts.hour, let minute = parts.minute else { return }
+        guard let updated = CallReminder.replacing(editingReminderID, hour: hour, minute: minute, in: callReminders) else {
+            reminderMessage = "その時刻はすでに入っています。"
+            return
+        }
+        callReminders = updated
+        CallReminderStore.save(callReminders)
+        reminderMessage = nil
+        self.editingReminderID = nil
+        await CallNotifier.sync(callReminders)
+    }
+
+    private func deleteReminder(_ reminder: CallReminder) {
+        if editingReminderID == reminder.id { editingReminderID = nil }
+        callReminders.removeAll { $0.id == reminder.id }
+        CallReminderStore.save(callReminders)
+        reminderMessage = nil
+        Task { await CallNotifier.sync(callReminders) }
+    }
+
     private func deleteReminders(at offsets: IndexSet) {
+        let ids = Set(offsets.map { callReminders[$0].id })
+        if let editingReminderID, ids.contains(editingReminderID) { self.editingReminderID = nil }
         callReminders.remove(atOffsets: offsets)
         CallReminderStore.save(callReminders)
         reminderMessage = nil
         Task { await CallNotifier.sync(callReminders) }
+    }
+
+    private static func date(hour: Int, minute: Int) -> Date {
+        var parts = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        parts.hour = hour
+        parts.minute = minute
+        return Calendar.current.date(from: parts) ?? Date()
     }
     #endif
 }

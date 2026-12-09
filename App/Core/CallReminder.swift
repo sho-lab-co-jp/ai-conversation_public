@@ -25,6 +25,18 @@ struct CallReminder: Codable, Equatable, Identifiable, Sendable {
         if items.contains(where: { $0.hour == time.hour && $0.minute == time.minute }) { return nil }
         return (items + [time]).sorted { ($0.hour, $0.minute) < ($1.hour, $1.minute) }
     }
+
+    /// 指定した項目の時刻を変えて、時刻順に返す。同じ時刻のままなら並びだけ整える。
+    /// 見つからない、無効、他の項目と重複するときは nil。
+    static func replacing(_ id: UUID, hour: Int, minute: Int, in items: [CallReminder]) -> [CallReminder]? {
+        guard (0...23).contains(hour), (0...59).contains(minute) else { return nil }
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return nil }
+        if items.contains(where: { $0.id != id && $0.hour == hour && $0.minute == minute }) { return nil }
+        var next = items
+        next[index].hour = hour
+        next[index].minute = minute
+        return next.sorted { ($0.hour, $0.minute) < ($1.hour, $1.minute) }
+    }
 }
 
 enum CallReminderStore {

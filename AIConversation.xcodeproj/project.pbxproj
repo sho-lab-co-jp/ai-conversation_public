@@ -71,6 +71,7 @@
 		C271BB509DA16FB79B7CA3CF /* ModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C84C97507BBAE9E098E2050C /* ModelStore.swift */; };
 		C72B8A41BC9D4EB5B5145272 /* VoiceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 389B10987044961FFF5BEF27 /* VoiceEngine.swift */; };
 		D0BC20897AEA7245DE6F2E00 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 29D83FB773895AE1BBD81CEA /* Assets.xcassets */; };
+		A91C0DE5B7F24A6E8D3011C2 /* incoming-call.caf in Resources */ = {isa = PBXBuildFile; fileRef = B83E19F4C6A25D7B0E4122D3 /* incoming-call.caf */; };
 		D6E4C7BBB86979755DD63BDA /* GeminiCost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D4424FCEB9715E5D3A2288 /* GeminiCost.swift */; };
 		D753E41A3740F3DAD7DCDC0A /* VoiceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 389B10987044961FFF5BEF27 /* VoiceEngine.swift */; };
 		D8B054435A1473207E798436 /* ConversationLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3E30EEE0C22A066A4354446 /* ConversationLog.swift */; };
@@ -97,6 +98,7 @@
 		1FB41C79E16FF24E8926DEA1 /* LicensesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicensesView.swift; sourceTree = "<group>"; };
 		1FF3FE0894E95B734130A37F /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		29D83FB773895AE1BBD81CEA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B83E19F4C6A25D7B0E4122D3 /* incoming-call.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.caf; path = "incoming-call.caf"; sourceTree = "<group>"; };
 		2DA5A4B42710726F9E60D5E2 /* TurnDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnDetector.swift; sourceTree = "<group>"; };
 		3197B1FDDD075BBB6410A0C6 /* CallNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallNotifier.swift; sourceTree = "<group>"; };
 		389B10987044961FFF5BEF27 /* VoiceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceEngine.swift; sourceTree = "<group>"; };
@@ -250,6 +252,7 @@
 			isa = PBXGroup;
 			children = (
 				6D2102766F9D496B6E580658 /* AIConversationApp.swift */,
+				B83E19F4C6A25D7B0E4122D3 /* incoming-call.caf */,
 				29D83FB773895AE1BBD81CEA /* Assets.xcassets */,
 				812A25F3E488F0C663A9EF1C /* Brain */,
 				734CCE2743D8F4761C4289F6 /* Conversation */,
@@ -384,6 +387,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D0BC20897AEA7245DE6F2E00 /* Assets.xcassets in Resources */,
+				A91C0DE5B7F24A6E8D3011C2 /* incoming-call.caf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
