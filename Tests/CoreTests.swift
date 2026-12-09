@@ -444,10 +444,11 @@ struct DailyTalkAllowanceTests {
         #expect(allowance.usedSeconds == 15 * 60)
     }
 
-    @Test("埋め込んだキーと同じ文字列では、上限は外れない")
-    func ownKeyMustDifferFromBundled() {
+    @Test("設定にキーがあれば、埋め込んだキーと同じでも上限は外れる")
+    func ownKeyLiftsTheLimit() {
         #expect(!DailyTalkAllowance.usesOwnKey(typed: "", bundled: "embedded"))
-        #expect(!DailyTalkAllowance.usesOwnKey(typed: "  embedded  ", bundled: "embedded"))
+        #expect(!DailyTalkAllowance.usesOwnKey(typed: "   ", bundled: "embedded"))
+        #expect(DailyTalkAllowance.usesOwnKey(typed: "  embedded  ", bundled: "embedded"))
         #expect(DailyTalkAllowance.usesOwnKey(typed: "mine", bundled: "embedded"))
         #expect(DailyTalkAllowance.usesOwnKey(typed: "mine", bundled: ""))
     }

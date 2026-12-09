@@ -7,6 +7,24 @@
       buildImplicitDependencies = "YES"
       buildArchitectures = "Automatic"
       runPostActionsOnFailure = "NO">
+      <PreActions>
+         <ExecutionAction
+            ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+            <ActionContent
+               title = "メモリの少ない iPhone 向けに SBV2 を調整"
+               scriptText = "&quot;${SRCROOT}/scripts/apply-sbv2-low-memory.sh&quot;">
+               <EnvironmentBuildable>
+                  <BuildableReference
+                     BuildableIdentifier = "primary"
+                     BlueprintIdentifier = "82B45F2084B487904DF396F8"
+                     BuildableName = "AIConversation-macOS.app"
+                     BlueprintName = "AIConversation-macOS"
+                     ReferencedContainer = "container:AIConversation.xcodeproj">
+                  </BuildableReference>
+               </EnvironmentBuildable>
+            </ActionContent>
+         </ExecutionAction>
+      </PreActions>
       <BuildActionEntries>
          <BuildActionEntry
             buildForTesting = "YES"

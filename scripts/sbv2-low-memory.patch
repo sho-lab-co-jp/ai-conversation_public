@@ -1,0 +1,178 @@
+diff --git a/Sources/SBV2CoreML/StyleBertVits2CoreMLVoice.swift b/Sources/SBV2CoreML/StyleBertVits2CoreMLVoice.swift
+index 2e55cfc..6642e70 100644
+--- a/Sources/SBV2CoreML/StyleBertVits2CoreMLVoice.swift
++++ b/Sources/SBV2CoreML/StyleBertVits2CoreMLVoice.swift
+@@ -79,15 +79,40 @@ final class StyleBertVits2CoreMLVoice {
+             hasModel("decoder_combined_len_32_fp16", in: hybrid)
+     }
+ 
++    /// 物理メモリが 4GB 以下の iPhone（SE など）は、声のモデルを全部同時に持つと
++    /// jetsam（signal 9）で落とされる。その端末では必要な形だけ、その場で読む。
++    private var keepsFewResidentModels: Bool {
++        ProcessInfo.processInfo.physicalMemory <= 4 * 1024 * 1024 * 1024
++    }
++
++    /// 次のモデルを載せる前に、空きが少ないときは今持っているモデルを手放す。
++    /// 1 回の予測で同時に使うモデルは 1 つなので、合成結果は Swift の配列に残る。
++    private func makeRoomForAnotherModel() {
++        guard keepsFewResidentModels, !loadedModels.isEmpty else { return }
++        // 予測の作業メモリを残すため、声のモデルは 1 つだけ持つ。
++        loadedModels.removeAll()
++        NSLog("[SBV2CoreML] released voice models")
++    }
++
+     /// Load every fixed size before the first turn. Text and SDP length 128
+     /// can first appear several turns later and otherwise add a cold load in
+     /// the middle of an LLM response.
++    func releaseLoadedModels() {
++        loadedModels.removeAll()
++    }
++
+     func prepareFlowModels() throws {
+         let started = ProcessInfo.processInfo.systemUptime
+-        for name in [
+-            "pre_64", "pre_128", "sdp_64", "sdp_128",
+-            "flow_64", "flow_128", "flow_256", "flow_512", "decoder",
+-        ] {
++        // 少ないメモリでは声を先に載せず、BERT と同時に持たない。必要な形はその場で読む。
++        if keepsFewResidentModels {
++            NSLog("[SBV2CoreML] low-memory device: defer voice model load")
++            return
++        }
++        let names = [
++                "pre_64", "pre_128", "sdp_64", "sdp_128",
++                "flow_64", "flow_128", "flow_256", "flow_512", "decoder",
++            ]
++        for name in names {
+             // Compiling/loading one model can leave large Objective-C
+             // temporaries. Drain them before loading the next fixed shape.
+             try autoreleasepool { _ = try model(named: name) }
+@@ -162,6 +187,7 @@ final class StyleBertVits2CoreMLVoice {
+ 
+     private func model(named name: String) throws -> MLModel {
+         if let loaded = loadedModels[name] { return loaded }
++        makeRoomForAnotherModel()
+         // A different sentence can select a different fixed Flow length.
+         // Unloading the previous length here made a later sentence spend up to
+         // ~1 second reloading it, so retain the fixed models for this voice.
+@@ -228,7 +254,9 @@ final class StyleBertVits2CoreMLVoice {
+             loaded = try MLModel(contentsOf: replacement, configuration: configuration)
+         }
+         loadedModels[name] = loaded
+-        NSLog("[SBV2CoreML] Core ML voice model %@ loaded in %.1f ms", name, (ProcessInfo.processInfo.systemUptime - started) * 1000)
++        NSLog("[SBV2CoreML] Core ML voice model %@ loaded in %.1f ms",
++              name,
++              (ProcessInfo.processInfo.systemUptime - started) * 1000)
+         return loaded
+     }
+ 
+diff --git a/Sources/SBV2CoreML/StyleBertVits2EngineIOS.swift b/Sources/SBV2CoreML/StyleBertVits2EngineIOS.swift
+index 9839052..73fbe17 100644
+--- a/Sources/SBV2CoreML/StyleBertVits2EngineIOS.swift
++++ b/Sources/SBV2CoreML/StyleBertVits2EngineIOS.swift
+@@ -93,6 +93,12 @@ final class StyleBertVits2EngineIOS {
+             lastError = "Core ML voice models require iOS 18 or macOS 15"
+             return false
+         }
++        // 固定長 256 のデコーダは 3GB 級の iPhone では単体でメモリ上限を超える。
++        // 可変長の flex デコーダを使う。
++        if ProcessInfo.processInfo.physicalMemory <= 4 * 1024 * 1024 * 1024 {
++            setenv("SBV2_DECODER_FP32", "1", 1)
++            setenv("SBV2_DECODER_CPU_ONLY", "1", 1)
++        }
+         guard let voice = StyleBertVits2CoreMLVoice(voiceModelPath: ttsModelPath) else {
+             lastError = "Core ML voice bundle is missing or invalid. Use sbv2-coreml convert and select the complete output folder."
+             return false
+@@ -205,6 +211,11 @@ final class StyleBertVits2EngineIOS {
+         NSLog("[SBV2CoreML] After add_blank phonemes=%d word2phSum=%d", g2pWithBlank.phonemeIds.count, word2phSum)
+ 
+         let bertStart = Date()
++        let lowMemory = ProcessInfo.processInfo.physicalMemory <= 4 * 1024 * 1024 * 1024
++        if lowMemory {
++            // 声のモデルを載せたまま BERT を読むと、iPhone SE では signal 9 で落ちる。
++            coreMLVoice.releaseLoadedModels()
++        }
+         NSLog("[SBV2CoreML] synthesize:before_bert tokenCount=%d", tokenizerOutput.tokenIds.count)
+         let tokenIdsData = dataFromInt64Array(tokenizerOutput.tokenIds)
+         let attentionMaskData = dataFromInt64Array(tokenizerOutput.attentionMask)
+@@ -265,6 +276,10 @@ final class StyleBertVits2EngineIOS {
+         let noiseScaleW: Float = 0.8
+ 
+         let ttsStart = Date()
++        if ProcessInfo.processInfo.physicalMemory <= 4 * 1024 * 1024 * 1024 {
++            // BERT の特徴量はもう配列に入っている。声を読む前に BERT を手放す。
++            StyleBertVits2CoreMLBert.releaseLoadedModels(forSession: sessionHandle)
++        }
+         NSLog("[SBV2CoreML] synthesize:before_tts phonemeCount=%d", phonemeIds.count)
+         let audioData: Data
+         let coreMLMetrics: StyleBertVits2CoreMLVoice.Metrics
+diff --git a/Sources/SBV2Native/StyleBertVits2CoreMLBert.mm b/Sources/SBV2Native/StyleBertVits2CoreMLBert.mm
+index a510919..b18d66e 100644
+--- a/Sources/SBV2Native/StyleBertVits2CoreMLBert.mm
++++ b/Sources/SBV2Native/StyleBertVits2CoreMLBert.mm
+@@ -240,6 +240,15 @@ static bool ensureCompiledCoreMLModelAtPath(NSString *packagePath,
+     return true;
+ }
+ 
++// 4GB 以下では Neural Engine 向けの特殊化がプロセス上限（約 2GB）を超えて落ちる。
++static MLComputeUnits bertComputeUnits(void) {
++    uint64_t memory = [NSProcessInfo processInfo].physicalMemory;
++    if (memory <= 4ull * 1024ull * 1024ull * 1024ull) {
++        return MLComputeUnitsCPUOnly;
++    }
++    return MLComputeUnitsAll;
++}
++
+ static bool createCoreMLModelForPackage(NSString *packagePath, MLComputeUnits computeUnits, void **outHandle, const char *context) {
+     NSString *compiledPath = nil;
+     EDGE_TTS_NSLOG(@"[SBV2CoreML] coreml_model:create_begin package=%@ units=%ld",
+@@ -517,7 +526,7 @@ static NSData *runBertCoreMLBlockEmbeddingsData(BertCoreMLBlock *block,
+     if (block->modelHandle == nullptr) {
+         NSString *packagePath = [NSString stringWithUTF8String:block->packagePath.c_str()];
+         void *modelHandle = nullptr;
+-        if (!createCoreMLModelForPackage(packagePath, MLComputeUnitsAll, &modelHandle, "Load BERT CoreML block embeddings")) {
++        if (!createCoreMLModelForPackage(packagePath, bertComputeUnits(), &modelHandle, "Load BERT CoreML block embeddings")) {
+             return [NSData data];
+         }
+         block->modelHandle = modelHandle;
+@@ -644,7 +653,7 @@ static NSData *runBertCoreMLBlockTwoFloatInputsAndMaskData(BertCoreMLBlock *bloc
+     if (block->modelHandle == nullptr) {
+         NSString *packagePath = [NSString stringWithUTF8String:block->packagePath.c_str()];
+         void *modelHandle = nullptr;
+-        if (!createCoreMLModelForPackage(packagePath, MLComputeUnitsAll, &modelHandle, context)) {
++        if (!createCoreMLModelForPackage(packagePath, bertComputeUnits(), &modelHandle, context)) {
+             return [NSData data];
+         }
+         block->modelHandle = modelHandle;
+@@ -747,6 +756,18 @@ static NSData *runBertCoreMLBlockTwoFloatInputsAndMaskData(BertCoreMLBlock *bloc
+ 
+ @implementation StyleBertVits2CoreMLBert
+ 
+++ (void)releaseLoadedModelsForSession:(void *)session {
++    if (session == nullptr) return;
++    auto *sb = static_cast<StyleBertVits2Session *>(session);
++    for (auto &block : sb->bertCoreMLBlocks) {
++        if (block.modelHandle != nullptr) {
++            CFBridgingRelease(block.modelHandle);
++            block.modelHandle = nullptr;
++        }
++    }
++    EDGE_TTS_NSLOG(@"[SBV2CoreML] released BERT models");
++}
++
+ + (void *)createSessionWithBertPath:(NSString *)bertPath {
+     g_last_error.clear();
+     auto session = std::make_unique<StyleBertVits2Session>();
+diff --git a/Sources/SBV2Native/include/StyleBertVits2CoreMLBert.h b/Sources/SBV2Native/include/StyleBertVits2CoreMLBert.h
+index 017769f..5800956 100644
+--- a/Sources/SBV2Native/include/StyleBertVits2CoreMLBert.h
++++ b/Sources/SBV2Native/include/StyleBertVits2CoreMLBert.h
+@@ -17,6 +17,8 @@ NS_ASSUME_NONNULL_BEGIN
+                         featureDim:(NSInteger)featureDim NS_SWIFT_NAME(expandBertFeaturesData(_:word2phData:tokenLen:featureDim:));
+ 
+ + (void)releaseSession:(void *)session NS_SWIFT_NAME(releaseSession(_:));
++/// 載せるモデルを声と同時に持たないため、推論後に BERT の MLModel だけ手放す。
+++ (void)releaseLoadedModelsForSession:(void *)session NS_SWIFT_NAME(releaseLoadedModels(forSession:));
+ + (NSString *)lastError NS_SWIFT_NAME(lastError());
+ 
+ @end

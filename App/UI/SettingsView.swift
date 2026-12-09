@@ -4,6 +4,9 @@ struct SettingsView: View {
     let engine: ConversationEngine
     @Environment(\.dismiss) private var dismiss
     @State private var variant: CommonModelVariant = .float32
+    /// 完了を押す前に、入力中のキーを捨てないための控え。
+    @State private var apiKeyDraft = ""
+    @State private var apiKeyDraftReady = false
 
     private static let styleNames = ["Neutral": "ふつう", "Happy": "うれしい", "Sad": "かなしい", "Angry": "おこっている",
                                      "Fear": "こわがっている", "Disgust": "いやがっている", "Surprise": "おどろいている"]
@@ -62,7 +65,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    SecureField("自分の APIキー（空でも使えます）", text: $settings.apiKeyOverride)
+                    SecureField("自分の APIキー（空でも使えます）", text: $apiKeyDraft)
                         .textContentType(.password)
                         .autocorrectionDisabled()
                     TextField("モデル名", text: $settings.modelName, prompt: Text(GeminiClient.defaultModel))
@@ -116,15 +119,35 @@ struct SettingsView: View {
             .navigationTitle("設定")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完了") { dismiss() }
+                    Button("完了") {
+                        commitAPIKey()
+                        dismiss()
+                    }
                 }
             }
         }
-        .onAppear { variant = settings.commonVariant }
+        .onAppear {
+            variant = settings.commonVariant
+            apiKeyDraft = settings.apiKeyOverride
+            apiKeyDraftReady = true
+        }
+        .onDisappear {
+            guard apiKeyDraftReady else { return }
+            commitAPIKey()
+        }
         .onChange(of: settings.voiceStyle) { _, _ in engine.applyVoiceSettings() }
         .onChange(of: settings.speechSpeed) { _, _ in engine.applyVoiceSettings() }
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 620)
         #endif
+    }
+
+    /// シートを閉じるときに、入力中のキーが確定していないことがある。
+    private func commitAPIKey() {
+        let key = apiKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        if engine.settings.apiKeyOverride != key {
+            engine.settings.apiKeyOverride = key
+        }
+        engine.refreshDailyAllowance()
     }
 }

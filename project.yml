@@ -79,6 +79,10 @@ targets:
 schemes:
   AIConversation-iOS:
     build:
+      preActions:
+        - name: メモリの少ない iPhone 向けに SBV2 を調整
+          script: '"${SRCROOT}/scripts/apply-sbv2-low-memory.sh"'
+          settingsTarget: AIConversation-iOS
       targets:
         AIConversation-iOS: all
     run:
@@ -87,6 +91,10 @@ schemes:
       config: Release
   AIConversation-macOS:
     build:
+      preActions:
+        - name: メモリの少ない iPhone 向けに SBV2 を調整
+          script: '"${SRCROOT}/scripts/apply-sbv2-low-memory.sh"'
+          settingsTarget: AIConversation-macOS
       targets:
         AIConversation-macOS: all
     run:

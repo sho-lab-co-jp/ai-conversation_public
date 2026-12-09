@@ -52,7 +52,7 @@ final class AppSettings {
         allowsGeminiSharing = defaults.bool(forKey: Keys.geminiConsent)
     }
 
-    /// 設定画面に、埋め込んだキーとは別の APIキーが入っている。入っていれば1日15分の上限は外す。
+    /// 設定画面に APIキーが入っている。入っていれば1日15分の上限は外す。
     var hasOwnAPIKey: Bool {
         DailyTalkAllowance.usesOwnKey(typed: apiKeyOverride, bundled: BundledSecrets.geminiAPIKey)
     }

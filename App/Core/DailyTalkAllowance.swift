@@ -32,12 +32,11 @@ struct DailyTalkAllowance: Equatable, Sendable {
         self = current
     }
 
-    /// 設定に入っている文字列が、アプリへ埋め込んだキーとは別のキーか。
-    /// 同じキーを貼り付けただけでは、上限は外れない。
+    /// 設定にキーが入っていれば、アプリへ埋め込んだキーと同じでも上限を外す。
+    /// 空のときだけ、埋め込んだキーの1日15分を使う。
     static func usesOwnKey(typed: String, bundled: String) -> Bool {
-        let key = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-        let embedded = bundled.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !key.isEmpty && key != embedded
+        _ = bundled
+        return !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     /// 残っているあいだだけ出す短い表示。使い切りは、説明の文のほうに任せる。
