@@ -63,6 +63,8 @@
 		AB512D14E914F618E61FFA9C /* SBV2CoreML in Frameworks */ = {isa = PBXBuildFile; productRef = 0A9CCECA1D9CBF3FC20121C9 /* SBV2CoreML */; };
 		AF550C813E4E1BD61D1C4AAE /* GeminiCost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D4424FCEB9715E5D3A2288 /* GeminiCost.swift */; };
 		B368FD78EE50579980B51427 /* AIConversationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2102766F9D496B6E580658 /* AIConversationApp.swift */; };
+		B41B431537100F747206085D /* MemoryFootprintLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E782F056C8705DE39840D352 /* MemoryFootprintLabel.swift */; };
+		B58EB4FC9CE49DD3E17EA823 /* MemoryFootprintLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E782F056C8705DE39840D352 /* MemoryFootprintLabel.swift */; };
 		BA244F67B4B4C4386BEE63B9 /* GeminiTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 620E653E86D8499E88870EB1 /* GeminiTypes.swift */; };
 		BAFE3811085FF8DFFA27B112 /* ConversationLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3E30EEE0C22A066A4354446 /* ConversationLog.swift */; };
 		BF3498A73A4606CC27CAA1D8 /* HedgedStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80DC7DE058BC03FBED63701 /* HedgedStream.swift */; };
@@ -119,6 +121,7 @@
 		D821B0CC39B9F8C748C196C0 /* CallReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallReminder.swift; sourceTree = "<group>"; };
 		D84D1DE6CA9FFAE2FBD1015D /* AudioIO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioIO.swift; sourceTree = "<group>"; };
 		DA12566F55261555401CCFAD /* GeminiClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiClient.swift; sourceTree = "<group>"; };
+		E782F056C8705DE39840D352 /* MemoryFootprintLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryFootprintLabel.swift; sourceTree = "<group>"; };
 		E8B5CBD86606706C9C7E2405 /* AIConversation-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "AIConversation-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0210581A57DD1F451C65BBF /* SentenceSplitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentenceSplitter.swift; sourceTree = "<group>"; };
 		FE7443DEEB0F6F6138693009 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
@@ -198,6 +201,7 @@
 				8348D5F0B5C957CF9DC6B4B4 /* ConversationView.swift */,
 				FE7443DEEB0F6F6138693009 /* HistoryView.swift */,
 				1FB41C79E16FF24E8926DEA1 /* LicensesView.swift */,
+				E782F056C8705DE39840D352 /* MemoryFootprintLabel.swift */,
 				7C4EA3D68DC4E1FD2D986529 /* OrbView.swift */,
 				0E963994E775F169908AC13B /* SettingsView.swift */,
 				16CD40F2EC40A850C9BB5104 /* SetupView.swift */,
@@ -449,6 +453,7 @@
 				62709E3FA505C3AABF1CDF44 /* HistoryView.swift in Sources */,
 				300E7FAAD4FFF6C2454B11E3 /* LicensesView.swift in Sources */,
 				1ED6DBAD9CC6CEC51689884D /* LiveTranscript.swift in Sources */,
+				B58EB4FC9CE49DD3E17EA823 /* MemoryFootprintLabel.swift in Sources */,
 				C271BB509DA16FB79B7CA3CF /* ModelStore.swift in Sources */,
 				FC2320092D6611A70FC7BB3B /* OrbView.swift in Sources */,
 				4D394BA2E60B265DE74BBB19 /* SelfTest.swift in Sources */,
@@ -506,6 +511,7 @@
 				DD9547A8635AE8AEBC24B270 /* HistoryView.swift in Sources */,
 				AA61D4546956FB0346FA7534 /* LicensesView.swift in Sources */,
 				7706883AB3BF3EC38F0C1FB5 /* LiveTranscript.swift in Sources */,
+				B41B431537100F747206085D /* MemoryFootprintLabel.swift in Sources */,
 				89FE1B0B8886ED9A515A97E0 /* ModelStore.swift in Sources */,
 				570D819EFF6DAC615B79127E /* OrbView.swift in Sources */,
 				030758CB7E47BB98F81738DA /* SelfTest.swift in Sources */,

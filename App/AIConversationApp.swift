@@ -50,6 +50,7 @@ struct RootView: View {
             }
         }
         .task { await launch() }
+        .memoryFootprint()
     }
 
     private func launch() async {

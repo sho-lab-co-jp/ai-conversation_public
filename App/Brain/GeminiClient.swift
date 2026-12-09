@@ -17,9 +17,9 @@ enum GeminiClientError: LocalizedError {
     }
 }
 
-/// 頭：Gemini 3.1 Flash-Lite に会話の続きを考えてもらう。返答は少しずつ（ストリーミングで）届く。
+/// 頭：Gemini に会話の続きを考えてもらう。返答は少しずつ（ストリーミングで）届く。
 struct GeminiClient: Sendable {
-    static let defaultModel = "gemini-3.1-flash-lite"
+    static let defaultModel = "gemini-3.5-flash-lite"
 
     enum Event: Sendable, Equatable {
         /// ヘッジ要求のうち、何本目（0 始まり）の応答を使っているか
@@ -113,7 +113,11 @@ struct GeminiClient: Sendable {
                         let text = chunk.visibleText
                         if !text.isEmpty { continuation.yield(.text(text)) }
                         if let signature = chunk.thoughtSignature { continuation.yield(.signature(signature)) }
-                        if let usage = chunk.usage { continuation.yield(.usage(usage)) }
+                        if var usage = chunk.usage {
+                            let named = model.trimmingCharacters(in: .whitespacesAndNewlines)
+                            usage.model = named.isEmpty ? Self.defaultModel : named
+                            continuation.yield(.usage(usage))
+                        }
                         if let reason = chunk.finishReason { continuation.yield(.finished(reason)) }
                     }
                     continuation.finish()

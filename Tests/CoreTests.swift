@@ -514,11 +514,24 @@ struct GeminiCostTests {
         #expect(GeminiUsage.formatYen(cached.estimatedYen) == "4.01円")
         var audio = GeminiUsage(audioInputTokens: 1_000_000)
         #expect(GeminiUsage.formatYen(audio.estimatedYen) == "80.28円")
-        #expect(GeminiUsage(textInputTokens: 1_000).costLabel == "概算 0.04円")
-        #expect(GeminiUsage(textInputTokens: 100).costLabel == "概算 0.01円未満")
+        #expect(GeminiUsage(textInputTokens: 1_000).costLabel == "gemini-3.1-flash-lite 概算 0.04円")
+        #expect(GeminiUsage(textInputTokens: 100).costLabel == "gemini-3.1-flash-lite 概算 0.01円未満")
         text.add(output)
         #expect(text.textInputTokens == 1_000_000)
         #expect(text.outputTokens == 1_000_000)
+    }
+
+    @Test("3.5 Flash-Lite は別の単価で、モデル名も出す")
+    func pricesGemini35FlashLite() {
+        let model = "gemini-3.5-flash-lite"
+        #expect(GeminiUsage.formatYen(GeminiUsage(textInputTokens: 1_000_000, model: model).estimatedYen) == "48.17円")
+        #expect(GeminiUsage.formatYen(GeminiUsage(audioInputTokens: 1_000_000, model: model).estimatedYen) == "48.17円")
+        #expect(GeminiUsage.formatYen(GeminiUsage(cachedTextTokens: 1_000_000, model: model).estimatedYen) == "4.82円")
+        #expect(GeminiUsage.formatYen(GeminiUsage(outputTokens: 1_000_000, model: model).estimatedYen) == "401.38円")
+        #expect(GeminiUsage(textInputTokens: 1_000, model: model).costLabel == "gemini-3.5-flash-lite 概算 0.05円")
+        #expect(GeminiUsage(textInputTokens: 100, model: "models/gemini-3.5-flash-lite").costLabel
+                == "gemini-3.5-flash-lite 概算 0.01円未満")
+        #expect(GeminiUsage(textInputTokens: 1_000, model: "gemini-unknown").costLabel == "gemini-unknown の料金表がありません")
     }
 }
 

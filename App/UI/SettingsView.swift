@@ -168,6 +168,7 @@ struct SettingsView: View {
             guard apiKeyDraftReady else { return }
             commitAPIKey()
         }
+        .memoryFootprint()
         .onChange(of: settings.voiceStyle) { _, _ in engine.applyVoiceSettings() }
         .onChange(of: settings.speechSpeed) { _, _ in engine.applyVoiceSettings() }
         #if os(macOS)

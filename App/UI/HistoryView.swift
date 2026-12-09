@@ -82,6 +82,7 @@ struct HistoryView: View {
                 }
             }
         }
+        .memoryFootprint()
         #if os(macOS)
         .frame(minWidth: 420, minHeight: 520)
         #endif

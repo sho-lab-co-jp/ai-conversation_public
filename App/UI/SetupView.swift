@@ -34,7 +34,7 @@ struct SetupView: View {
                     StepRow(title: "口：声の読み込み", detail: "Core ML で読み込んで試しに話す",
                             state: engine.setup.warmUp)
                     Divider()
-                    StepRow(title: "頭：Gemini 3.1 Flash-Lite",
+                    StepRow(title: "頭：\(engine.settings.effectiveModel)",
                             detail: engine.hasAPIKey ? "APIキー：設定済み" : "APIキー：未設定（設定画面で入力できます）",
                             state: engine.hasAPIKey ? .done : .failed("APIキーがありません"))
                 }
