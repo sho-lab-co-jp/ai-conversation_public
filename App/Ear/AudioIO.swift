@@ -1,10 +1,11 @@
 import AVFoundation
-import Speech
 
 /// マイクの音を音声認識へ渡す配線。オーディオスレッドから呼ばれるのでロックで守る。
+/// 渡すのは変換済みの PCM。認識器への流し込みは、渡した関数が行う。
 final class MicRouter: @unchecked Sendable {
     private let lock = NSLock()
-    private var continuation: AsyncStream<AnalyzerInput>.Continuation?
+    private var deliver: ((AVAudioPCMBuffer) -> Void)?
+    private var onDetach: (() -> Void)?
     private var targetFormat: AVAudioFormat?
     private var converter: AVAudioConverter?
     private var micMuted = false
@@ -16,28 +17,37 @@ final class MicRouter: @unchecked Sendable {
     /// 認識へ送った音の長さ（認識側の形式でのフレーム数）。
     var routedFrames: Int64 { lock.withLock { _routedFrames } }
 
-    /// 認識の 1 回分の入口をつなぐ。これ以降のマイク音が認識へ流れる。
-    func attach(_ continuation: AsyncStream<AnalyzerInput>.Continuation, format: AVAudioFormat) {
-        lock.withLock {
-            self.continuation?.finish()
-            self.continuation = continuation
+    /// 認識の 1 回分の入口をつなぐ。これ以降のマイク音が `deliver` へ流れる。
+    /// `deliver` はオーディオスレッドから呼ばれる。`onDetach` は入口を閉じたときに 1 度だけ呼ばれる。
+    func attach(format: AVAudioFormat,
+                deliver: @escaping (AVAudioPCMBuffer) -> Void,
+                onDetach: @escaping () -> Void = {}) {
+        let previous = lock.withLock { () -> (() -> Void)? in
+            let previous = self.onDetach
+            self.onDetach = onDetach
+            self.deliver = deliver
             if targetFormat != format {
                 targetFormat = format
                 converter = nil
             }
             _routedFrames = 0
+            return previous
         }
+        previous?()
     }
 
-    /// 入口を閉じる。認識側はここまでの音で結果を確定できる。
+    /// 入口を閉じる。閉じたあとの音は認識へ流れない。
     func detach() {
-        lock.withLock {
-            continuation?.finish()
-            continuation = nil
+        let finish = lock.withLock { () -> (() -> Void)? in
+            let finish = onDetach
+            onDetach = nil
+            deliver = nil
+            return finish
         }
+        finish?()
     }
 
-    var isAttached: Bool { lock.withLock { continuation != nil } }
+    var isAttached: Bool { lock.withLock { deliver != nil } }
 
     /// 自己テストで用意した音声を流している間は、実際のマイクを無視する。
     func setMicMuted(_ muted: Bool) {
@@ -46,32 +56,35 @@ final class MicRouter: @unchecked Sendable {
 
     /// マイクのタップから呼ばれる。
     func handleMic(_ buffer: AVAudioPCMBuffer) {
-        lock.withLock {
-            guard !micMuted else { return }
+        let send = lock.withLock { () -> ((AVAudioPCMBuffer) -> Void, AVAudioPCMBuffer)? in
+            guard !micMuted else { return nil }
             _levelDB = Self.level(of: buffer)
-            route(buffer)
+            return takeConverted(buffer)
         }
+        if let (deliver, output) = send { deliver(output) }
     }
 
     /// 自己テスト用：マイクの代わりに音声を流し込む。
     func inject(_ buffer: AVAudioPCMBuffer) {
-        lock.withLock {
+        let send = lock.withLock { () -> ((AVAudioPCMBuffer) -> Void, AVAudioPCMBuffer)? in
             _levelDB = Self.level(of: buffer)
-            route(buffer)
+            return takeConverted(buffer)
         }
+        if let (deliver, output) = send { deliver(output) }
     }
 
-    private func route(_ input: AVAudioPCMBuffer) {
-        guard let continuation, let targetFormat, input.frameLength > 0 else { return }
+    /// 認識の形式へ変換したバッファと、それを渡す関数を取り出す。渡し先の呼び出しはロックの外で行う。
+    private func takeConverted(_ input: AVAudioPCMBuffer) -> ((AVAudioPCMBuffer) -> Void, AVAudioPCMBuffer)? {
+        guard let deliver, let targetFormat, input.frameLength > 0 else { return nil }
         let buffer = Self.firstChannel(of: input)
         if converter == nil || converter?.inputFormat != buffer.format {
             converter = AVAudioConverter(from: buffer.format, to: targetFormat)
             converter?.primeMethod = .none
         }
-        guard let converter else { return }
+        guard let converter else { return nil }
         let ratio = targetFormat.sampleRate / buffer.format.sampleRate
         let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 16
-        guard let output = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: capacity) else { return }
+        guard let output = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: capacity) else { return nil }
         var supplied = false
         var error: NSError?
         let status = converter.convert(to: output, error: &error) { _, inputStatus in
@@ -83,9 +96,9 @@ final class MicRouter: @unchecked Sendable {
             inputStatus.pointee = .haveData
             return buffer
         }
-        guard status != .error, output.frameLength > 0 else { return }
+        guard status != .error, output.frameLength > 0 else { return nil }
         _routedFrames += Int64(output.frameLength)
-        continuation.yield(AnalyzerInput(buffer: output))
+        return (deliver, output)
     }
 
     /// 複数チャンネルの入力から最初のチャンネルだけを取り出す。

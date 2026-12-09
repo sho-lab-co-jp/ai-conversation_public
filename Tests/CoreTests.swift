@@ -490,3 +490,41 @@ struct GeminiCostTests {
         #expect(text.outputTokens == 1_000_000)
     }
 }
+
+@Suite("認識中の全文")
+struct LiveTranscriptTests {
+    @Test("SpeechTranscriber は確定した断片を足し、途中結果は置き換える")
+    func appliesSegments() {
+        var transcript = LiveTranscript()
+        transcript.applySegment("こんに", isFinal: false)
+        #expect(transcript.text == "こんに")
+        transcript.applySegment("こんにちは", isFinal: false)
+        #expect(transcript.text == "こんにちは")
+        transcript.applySegment("こんにちは。", isFinal: true)
+        #expect(transcript.text == "こんにちは。")
+        transcript.applySegment("今日は", isFinal: false)
+        #expect(transcript.text == "こんにちは。今日は")
+        transcript.applySegment("今日は晴れ。", isFinal: true)
+        #expect(transcript.text == "こんにちは。今日は晴れ。")
+    }
+
+    @Test("従来の音声認識は、その時点の全文で置き換える")
+    func appliesFullHypothesis() {
+        var transcript = LiveTranscript()
+        transcript.applyFullHypothesis("こんに", isFinal: false)
+        transcript.applyFullHypothesis("こんにちは", isFinal: false)
+        #expect(transcript.text == "こんにちは")
+        transcript.applyFullHypothesis("こんにちは。", isFinal: true)
+        #expect(transcript.text == "こんにちは。")
+        transcript.applyFullHypothesis("次の文", isFinal: false)
+        #expect(transcript.text == "次の文")
+    }
+
+    @Test("空の確定では、直前の途中結果を残す")
+    func keepsPartialWhenFinalIsEmpty() {
+        var transcript = LiveTranscript()
+        transcript.applyFullHypothesis("こんにちは", isFinal: false)
+        transcript.applyFullHypothesis("", isFinal: true)
+        #expect(transcript.text == "こんにちは")
+    }
+}

@@ -4,7 +4,7 @@
 
 | 役割 | 使うもの | 動く場所 |
 |---|---|---|
-| 耳（聞き取り） | Apple の `SpeechAnalyzer` + `SpeechTranscriber`（iOS 26 / macOS 26 以降）の**リアルタイム認識**（`.progressiveTranscription`） | 端末内 |
+| 耳（聞き取り） | Apple の `SpeechTranscriber`（iOS 26 / macOS 26 のリアルタイム認識）。使えない端末では従来の `SFSpeechRecognizer` | 端末内。従来方式で端末内のモデルが無いときだけ Apple のサーバ |
 | 頭（返事を考える） | **Gemini 3.1 Flash-Lite**（`gemini-3.1-flash-lite`、思考レベル `minimal`、ストリーミング） | Google のサーバ |
 | 口（話す） | **SBV2 Core ML**（Style-Bert-VITS2 JP-Extra、声は JVNV F1） | 端末内 |
 
@@ -35,7 +35,7 @@
 
 ## 必要なもの
 
-- iPhone / iPad：**iOS 26 以上**（SpeechTranscriber が日本語に対応している端末）
+- iPhone / iPad：**iOS 26 以上**。SpeechTranscriber を使えない端末では、従来の音声認識（`SFSpeechRecognizer`）を使います
 - Mac：**macOS 26 以上**の Apple シリコン Mac
 - Xcode（このリポジトリは Xcode 27.2 で確認）、[XcodeGen](https://github.com/yonaskolb/XcodeGen)
 - Gemini の APIキー

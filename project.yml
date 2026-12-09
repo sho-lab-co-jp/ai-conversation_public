@@ -21,7 +21,7 @@ settings:
     GENERATE_INFOPLIST_FILE: YES
     INFOPLIST_KEY_CFBundleDisplayName: AIと会話
     INFOPLIST_KEY_NSMicrophoneUsageDescription: あなたの声を聞き取って、AIと会話するためにマイクを使います。
-    INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: 話した言葉を端末内で文字にするために音声認識を使います。
+    INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: 話した言葉を文字にするために音声認識を使います。端末の中で認識できないときは、Apple のサーバへ音声を送ります。
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 targetTemplates:

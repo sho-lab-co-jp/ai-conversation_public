@@ -17,6 +17,7 @@
 		1A006A8325063F574D26EE70 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E963994E775F169908AC13B /* SettingsView.swift */; };
 		1AEAAF66B46EC3B2AA093F3B /* SentenceSplitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0210581A57DD1F451C65BBF /* SentenceSplitter.swift */; };
 		1B7AD7F54FD6D7D8C18CC215 /* SpeechTextCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79737D8C975CA71EE65F809D /* SpeechTextCleaner.swift */; };
+		1ED6DBAD9CC6CEC51689884D /* LiveTranscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51B33F237E44C1344C5752A6 /* LiveTranscript.swift */; };
 		248CD08663EE4A8A088D6CBD /* DailyTalkAllowance.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0101D07439CE2F043D20076 /* DailyTalkAllowance.swift */; };
 		2805E5F796A2445A8243A2F8 /* ConversationHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D12ADDA88092C5B72D2D7BC /* ConversationHistory.swift */; };
 		2A1DFCD51F847A625978F483 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 015A99A6D5F811DE03F59DD1 /* Theme.swift */; };
@@ -36,8 +37,10 @@
 		62709E3FA505C3AABF1CDF44 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE7443DEEB0F6F6138693009 /* HistoryView.swift */; };
 		650FE66F05F2A583827BADDE /* TurnDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA5A4B42710726F9E60D5E2 /* TurnDetector.swift */; };
 		6EDE3AC77845D16AE7770F37 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16CD40F2EC40A850C9BB5104 /* SetupView.swift */; };
+		7706883AB3BF3EC38F0C1FB5 /* LiveTranscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51B33F237E44C1344C5752A6 /* LiveTranscript.swift */; };
 		7AD59F664FF7D7CC010F93A4 /* SpeechTextCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79737D8C975CA71EE65F809D /* SpeechTextCleaner.swift */; };
 		7FC5A2BE0AB9D936F9315ABD /* EchoFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AE0A97A2A6B21DEC7E6C5B2 /* EchoFilter.swift */; };
+		81BAB269BCC3F38A60FBA8FF /* LiveTranscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51B33F237E44C1344C5752A6 /* LiveTranscript.swift */; };
 		8527ACCEF9C1F569DA360058 /* GeminiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA12566F55261555401CCFAD /* GeminiClient.swift */; };
 		8719C5CCC5C7848AC834D79C /* GeminiTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 620E653E86D8499E88870EB1 /* GeminiTypes.swift */; };
 		89FE1B0B8886ED9A515A97E0 /* ModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C84C97507BBAE9E098E2050C /* ModelStore.swift */; };
@@ -89,6 +92,7 @@
 		29D83FB773895AE1BBD81CEA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2DA5A4B42710726F9E60D5E2 /* TurnDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnDetector.swift; sourceTree = "<group>"; };
 		389B10987044961FFF5BEF27 /* VoiceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceEngine.swift; sourceTree = "<group>"; };
+		51B33F237E44C1344C5752A6 /* LiveTranscript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTranscript.swift; sourceTree = "<group>"; };
 		620E653E86D8499E88870EB1 /* GeminiTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiTypes.swift; sourceTree = "<group>"; };
 		6D2102766F9D496B6E580658 /* AIConversationApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIConversationApp.swift; sourceTree = "<group>"; };
 		6D5A0E5BEDFA8C1BB5A83D83 /* AIConversation-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "AIConversation-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -220,6 +224,7 @@
 				00D4424FCEB9715E5D3A2288 /* GeminiCost.swift */,
 				620E653E86D8499E88870EB1 /* GeminiTypes.swift */,
 				B80DC7DE058BC03FBED63701 /* HedgedStream.swift */,
+				51B33F237E44C1344C5752A6 /* LiveTranscript.swift */,
 				F0210581A57DD1F451C65BBF /* SentenceSplitter.swift */,
 				79737D8C975CA71EE65F809D /* SpeechTextCleaner.swift */,
 				2DA5A4B42710726F9E60D5E2 /* TurnDetector.swift */,
@@ -432,6 +437,7 @@
 				0721D210FB124718C4A32E83 /* HedgedStream.swift in Sources */,
 				62709E3FA505C3AABF1CDF44 /* HistoryView.swift in Sources */,
 				300E7FAAD4FFF6C2454B11E3 /* LicensesView.swift in Sources */,
+				1ED6DBAD9CC6CEC51689884D /* LiveTranscript.swift in Sources */,
 				C271BB509DA16FB79B7CA3CF /* ModelStore.swift in Sources */,
 				FC2320092D6611A70FC7BB3B /* OrbView.swift in Sources */,
 				4D394BA2E60B265DE74BBB19 /* SelfTest.swift in Sources */,
@@ -458,6 +464,7 @@
 				AF550C813E4E1BD61D1C4AAE /* GeminiCost.swift in Sources */,
 				BA244F67B4B4C4386BEE63B9 /* GeminiTypes.swift in Sources */,
 				BF3498A73A4606CC27CAA1D8 /* HedgedStream.swift in Sources */,
+				81BAB269BCC3F38A60FBA8FF /* LiveTranscript.swift in Sources */,
 				1AEAAF66B46EC3B2AA093F3B /* SentenceSplitter.swift in Sources */,
 				7AD59F664FF7D7CC010F93A4 /* SpeechTextCleaner.swift in Sources */,
 				620D8E8B8C8E94A5E9433B77 /* TurnDetector.swift in Sources */,
@@ -484,6 +491,7 @@
 				F08CFD8BDCC897A1F06B00E8 /* HedgedStream.swift in Sources */,
 				DD9547A8635AE8AEBC24B270 /* HistoryView.swift in Sources */,
 				AA61D4546956FB0346FA7534 /* LicensesView.swift in Sources */,
+				7706883AB3BF3EC38F0C1FB5 /* LiveTranscript.swift in Sources */,
 				89FE1B0B8886ED9A515A97E0 /* ModelStore.swift in Sources */,
 				570D819EFF6DAC615B79127E /* OrbView.swift in Sources */,
 				030758CB7E47BB98F81738DA /* SelfTest.swift in Sources */,
@@ -578,7 +586,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "AIと会話";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "あなたの声を聞き取って、AIと会話するためにマイクを使います。";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "話した言葉を端末内で文字にするために音声認識を使います。";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "話した言葉を文字にするために音声認識を使います。端末の中で認識できないときは、Apple のサーバへ音声を送ります。";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 0.1.0;
@@ -730,7 +738,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "AIと会話";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "あなたの声を聞き取って、AIと会話するためにマイクを使います。";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "話した言葉を端末内で文字にするために音声認識を使います。";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "話した言葉を文字にするために音声認識を使います。端末の中で認識できないときは、Apple のサーバへ音声を送ります。";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 0.1.0;

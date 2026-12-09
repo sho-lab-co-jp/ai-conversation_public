@@ -21,7 +21,7 @@ struct SetupView: View {
                 .padding(.top, 32)
 
                 VStack(spacing: 0) {
-                    StepRow(title: "耳：日本語の音声認識", detail: "Apple の SpeechTranscriber（端末内）",
+                    StepRow(title: "耳：日本語の音声認識", detail: engine.earDetail,
                             state: engine.setup.speech)
                     Divider()
                     StepRow(title: "口：共通モデル（BERT・辞書）",
@@ -70,7 +70,7 @@ struct SetupView: View {
                     .accessibilityIdentifier("prepare")
 
                     if !engine.hasModels {
-                        Text("Wi-Fi でのダウンロードをおすすめします。取得後は、声の合成と音声認識は端末内で動きます。")
+                        Text(downloadNote)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -87,6 +87,13 @@ struct SetupView: View {
         .sheet(isPresented: $showingSettings) {
             SettingsView(engine: engine)
         }
+    }
+
+    private var downloadNote: String {
+        if engine.recognizesOnDevice {
+            return "Wi-Fi でのダウンロードをおすすめします。取得後は、声の合成と音声認識は端末内で動きます。"
+        }
+        return "Wi-Fi でのダウンロードをおすすめします。声の合成は端末内で動きます。音声認識はこの端末では Apple のサーバを使います。"
     }
 
     private var buttonTitle: String {

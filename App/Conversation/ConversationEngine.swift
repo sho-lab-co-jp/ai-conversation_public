@@ -82,7 +82,7 @@ private final class TurnTrace {
     init(_ record: TurnRecord) { self.record = record }
 }
 
-/// 耳（SpeechTranscriber）・頭（Gemini）・口（SBV2）をつないで会話を進める。
+/// 耳（音声認識）・頭（Gemini）・口（SBV2）をつないで会話を進める。
 ///
 /// 流れ：聞く → 話し終わりを判定 → 文字起こしを確定 → Gemini へ送る →
 /// 返答を 1 文ずつ受け取り次第すぐ合成 → 順に再生 → また聞く。
@@ -136,6 +136,10 @@ final class ConversationEngine {
     private(set) var micLevel: Double = 0
     private(set) var records: [TurnRecord] = []
     var errorMessage: String?
+    /// 準備画面に出す、いま使う音声認識の説明。
+    private(set) var earDetail = ""
+    /// 音声認識が端末内で完結するか。サーバを使うときだけ false。
+    private(set) var recognizesOnDevice = true
 
     @ObservationIgnored private let audio: AudioIO
     @ObservationIgnored private let listener: SpeechListener
@@ -156,6 +160,15 @@ final class ConversationEngine {
         self.audio = audio
         self.listener = SpeechListener(router: audio.router)
         listener.onChange = { [weak self] text in self?.transcriptChanged(text) }
+        listener.onFailure = { [weak self] message in
+            guard let self, self.isActive else { return }
+            self.errorMessage = message
+            Task { await self.stopConversation() }
+        }
+        listener.onBackendChange = { [weak self] in
+            self?.noteEarBackendChange()
+        }
+        refreshEarDescription()
         audio.onConfigurationChange = { [weak self] in
             guard let self, self.isActive, !self.audio.isRunning else { return }
             self.errorMessage = "音声の入出力が切り替わったため、会話を止めました。"
@@ -187,6 +200,21 @@ final class ConversationEngine {
     var hasModels: Bool { store.isCommonInstalled(settings.commonVariant) && store.isVoiceInstalled }
     var hasAPIKey: Bool { !settings.effectiveAPIKey.isEmpty }
 
+    private func refreshEarDescription() {
+        earDetail = listener.detail
+        recognizesOnDevice = listener.recognizesOnDevice
+    }
+
+    /// 会話中に端末内の認識からサーバ認識へ落ちたとき、そのことを残す。
+    private func noteEarBackendChange() {
+        let wasOnDevice = recognizesOnDevice
+        refreshEarDescription()
+        guard wasOnDevice, !recognizesOnDevice, isActive else { return }
+        messages.append(ChatMessage(role: .notice,
+                                    text: "この端末では端末内の音声認識を使えなかったため、Apple のサーバで認識します。"))
+        touchHistory()
+    }
+
     // MARK: 準備
 
     /// 音声認識モデル・声モデルを用意し、声を読み込んで温めておく。
@@ -208,6 +236,7 @@ final class ConversationEngine {
             try await listener.prepare { [weak self] fraction in
                 if fraction < 1 { self?.setup.speech = .running(fraction) }
             }
+            refreshEarDescription()
             setup.speech = .done
 
             store.removeStaleDownloads()
