@@ -4,9 +4,6 @@ struct SettingsView: View {
     let engine: ConversationEngine
     @Environment(\.dismiss) private var dismiss
     @State private var variant: CommonModelVariant = .float32
-    /// 完了を押す前に、入力中のキーを捨てないための控え。
-    @State private var apiKeyDraft = ""
-    @State private var apiKeyDraftReady = false
     #if os(iOS)
     @State private var callReminders: [CallReminder] = []
     @State private var reminderDraft = Date()
@@ -114,17 +111,13 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    SecureField("自分の APIキー（空でも使えます）", text: $apiKeyDraft)
-                        .textContentType(.password)
-                        .autocorrectionDisabled()
                     TextField("モデル名", text: $settings.modelName, prompt: Text(GeminiClient.defaultModel))
                         .autocorrectionDisabled()
                     LabeledContent("使用中のモデル", value: settings.effectiveModel)
-                    LabeledContent("APIキー", value: engine.hasAPIKey ? "設定済み" : "未設定")
                 } header: {
                     Text("Gemini")
                 } footer: {
-                    Text("入力したキーは、この端末のキーチェーンに保存されます。自分のキーを入れると、1日15分の上限が外れ、料金はそのキーのアカウントにかかります。空のままなら、1日15分まで話せます。")
+                    Text("空欄のときは、アプリに入っているモデルを使います。会話できる時間は1日15分までで、日付が変わると戻ります。")
                 }
 
                 Section {
@@ -168,24 +161,18 @@ struct SettingsView: View {
             .navigationTitle("設定")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完了") {
-                        commitAPIKey()
-                        dismiss()
-                    }
+                    Button("完了") { dismiss() }
                 }
             }
         }
         .onAppear {
             variant = settings.commonVariant
-            apiKeyDraft = settings.apiKeyOverride
-            apiKeyDraftReady = true
             #if os(iOS)
             callReminders = CallReminderStore.load()
             #endif
         }
         .onDisappear {
-            guard apiKeyDraftReady else { return }
-            commitAPIKey()
+            engine.refreshDailyAllowance()
         }
         .memoryFootprint()
         .onChange(of: settings.voiceStyle) { _, _ in engine.applyVoiceSettings() }
@@ -193,15 +180,6 @@ struct SettingsView: View {
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 620)
         #endif
-    }
-
-    /// シートを閉じるときに、入力中のキーが確定していないことがある。
-    private func commitAPIKey() {
-        let key = apiKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        if engine.settings.apiKeyOverride != key {
-            engine.settings.apiKeyOverride = key
-        }
-        engine.refreshDailyAllowance()
     }
 
     #if os(iOS)

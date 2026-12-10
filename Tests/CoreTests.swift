@@ -488,15 +488,6 @@ struct DailyTalkAllowanceTests {
         #expect(allowance.usedSeconds == 15 * 60)
     }
 
-    @Test("設定にキーがあれば、埋め込んだキーと同じでも上限は外れる")
-    func ownKeyLiftsTheLimit() {
-        #expect(!DailyTalkAllowance.usesOwnKey(typed: "", bundled: "embedded"))
-        #expect(!DailyTalkAllowance.usesOwnKey(typed: "   ", bundled: "embedded"))
-        #expect(DailyTalkAllowance.usesOwnKey(typed: "  embedded  ", bundled: "embedded"))
-        #expect(DailyTalkAllowance.usesOwnKey(typed: "mine", bundled: "embedded"))
-        #expect(DailyTalkAllowance.usesOwnKey(typed: "mine", bundled: ""))
-    }
-
     @Test("端末内の記録を書いて読み戻す")
     func storesTheDay() {
         let defaults = UserDefaults(suiteName: "daily-talk-\(UUID().uuidString)")!
