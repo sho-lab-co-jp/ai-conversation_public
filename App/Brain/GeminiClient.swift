@@ -9,7 +9,7 @@ enum GeminiClientError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingAPIKey:
-            return "Gemini の APIキーがありません。設定画面で入力してください。"
+            return "Gemini に接続する準備ができていません。"
         case .http(let code, let message): return "Gemini API エラー（\(code)）：\(message)"
         case .blocked(let reason): return "Gemini が返答を止めました（\(reason)）。"
         case .api(let message): return "Gemini API エラー：\(message)"

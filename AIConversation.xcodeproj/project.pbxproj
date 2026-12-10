@@ -58,6 +58,7 @@
 		A0B7140044381A7C35ED98BE /* GeminiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA12566F55261555401CCFAD /* GeminiClient.swift */; };
 		A18E564D6EB6C90E528B68A8 /* EchoFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AE0A97A2A6B21DEC7E6C5B2 /* EchoFilter.swift */; };
 		A72C5AA127FE003A6E9D69BA /* UtteranceFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E29C62B724BB7380ACC576 /* UtteranceFilter.swift */; };
+		A9300C13E46942A3CFF9F731 /* incoming-call.caf in Resources */ = {isa = PBXBuildFile; fileRef = 34B23B7F5AD28B0265B63050 /* incoming-call.caf */; };
 		AA61D4546956FB0346FA7534 /* LicensesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FB41C79E16FF24E8926DEA1 /* LicensesView.swift */; };
 		AAC2B5A43374F8E4DE2CD455 /* SentenceSplitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0210581A57DD1F451C65BBF /* SentenceSplitter.swift */; };
 		AB512D14E914F618E61FFA9C /* SBV2CoreML in Frameworks */ = {isa = PBXBuildFile; productRef = 0A9CCECA1D9CBF3FC20121C9 /* SBV2CoreML */; };
@@ -71,13 +72,13 @@
 		C271BB509DA16FB79B7CA3CF /* ModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C84C97507BBAE9E098E2050C /* ModelStore.swift */; };
 		C72B8A41BC9D4EB5B5145272 /* VoiceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 389B10987044961FFF5BEF27 /* VoiceEngine.swift */; };
 		D0BC20897AEA7245DE6F2E00 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 29D83FB773895AE1BBD81CEA /* Assets.xcassets */; };
-		A91C0DE5B7F24A6E8D3011C2 /* incoming-call.caf in Resources */ = {isa = PBXBuildFile; fileRef = B83E19F4C6A25D7B0E4122D3 /* incoming-call.caf */; };
 		D6E4C7BBB86979755DD63BDA /* GeminiCost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D4424FCEB9715E5D3A2288 /* GeminiCost.swift */; };
 		D753E41A3740F3DAD7DCDC0A /* VoiceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 389B10987044961FFF5BEF27 /* VoiceEngine.swift */; };
 		D8B054435A1473207E798436 /* ConversationLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3E30EEE0C22A066A4354446 /* ConversationLog.swift */; };
 		DB23251EDC0A7BA7F122F1FE /* AudioIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = D84D1DE6CA9FFAE2FBD1015D /* AudioIO.swift */; };
 		DD9547A8635AE8AEBC24B270 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE7443DEEB0F6F6138693009 /* HistoryView.swift */; };
 		DF80CBA9F1286DCFD29189C6 /* GeminiCost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D4424FCEB9715E5D3A2288 /* GeminiCost.swift */; };
+		DF9E1A4223146BDF4ED44418 /* tasks.html in Resources */ = {isa = PBXBuildFile; fileRef = 2239460A76FA82EDFDC30884 /* tasks.html */; };
 		EB9A56E91A4E4A3DBD08B278 /* CoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71079764E35BC8631ABFBE41 /* CoreTests.swift */; };
 		EF0C6973199B626B9F7ACE04 /* ConversationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8348D5F0B5C957CF9DC6B4B4 /* ConversationView.swift */; };
 		F08CFD8BDCC897A1F06B00E8 /* HedgedStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80DC7DE058BC03FBED63701 /* HedgedStream.swift */; };
@@ -85,6 +86,7 @@
 		F4F3C515CF50966F963E0922 /* AudioIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = D84D1DE6CA9FFAE2FBD1015D /* AudioIO.swift */; };
 		F56989004F836C8AEFC03DEF /* SpeechTextCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79737D8C975CA71EE65F809D /* SpeechTextCleaner.swift */; };
 		F7B9C20A244C68CBD2D4A8A1 /* CallNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3197B1FDDD075BBB6410A0C6 /* CallNotifier.swift */; };
+		FBBF031201CE582A6072156A /* incoming-call.caf in Resources */ = {isa = PBXBuildFile; fileRef = 34B23B7F5AD28B0265B63050 /* incoming-call.caf */; };
 		FC0AB39C1163845B81D26D71 /* ConversationHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D12ADDA88092C5B72D2D7BC /* ConversationHistory.swift */; };
 		FC2320092D6611A70FC7BB3B /* OrbView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4EA3D68DC4E1FD2D986529 /* OrbView.swift */; };
 /* End PBXBuildFile section */
@@ -97,10 +99,11 @@
 		16CD40F2EC40A850C9BB5104 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
 		1FB41C79E16FF24E8926DEA1 /* LicensesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicensesView.swift; sourceTree = "<group>"; };
 		1FF3FE0894E95B734130A37F /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		2239460A76FA82EDFDC30884 /* tasks.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = tasks.html; sourceTree = "<group>"; };
 		29D83FB773895AE1BBD81CEA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		B83E19F4C6A25D7B0E4122D3 /* incoming-call.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.caf; path = "incoming-call.caf"; sourceTree = "<group>"; };
 		2DA5A4B42710726F9E60D5E2 /* TurnDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnDetector.swift; sourceTree = "<group>"; };
 		3197B1FDDD075BBB6410A0C6 /* CallNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallNotifier.swift; sourceTree = "<group>"; };
+		34B23B7F5AD28B0265B63050 /* incoming-call.caf */ = {isa = PBXFileReference; path = "incoming-call.caf"; sourceTree = "<group>"; };
 		389B10987044961FFF5BEF27 /* VoiceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceEngine.swift; sourceTree = "<group>"; };
 		51B33F237E44C1344C5752A6 /* LiveTranscript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTranscript.swift; sourceTree = "<group>"; };
 		620E653E86D8499E88870EB1 /* GeminiTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiTypes.swift; sourceTree = "<group>"; };
@@ -216,6 +219,7 @@
 			isa = PBXGroup;
 			children = (
 				71079764E35BC8631ABFBE41 /* CoreTests.swift */,
+				2239460A76FA82EDFDC30884 /* tasks.html */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -252,8 +256,8 @@
 			isa = PBXGroup;
 			children = (
 				6D2102766F9D496B6E580658 /* AIConversationApp.swift */,
-				B83E19F4C6A25D7B0E4122D3 /* incoming-call.caf */,
 				29D83FB773895AE1BBD81CEA /* Assets.xcassets */,
+				34B23B7F5AD28B0265B63050 /* incoming-call.caf */,
 				812A25F3E488F0C663A9EF1C /* Brain */,
 				734CCE2743D8F4761C4289F6 /* Conversation */,
 				E572A78EB35E15EABDD0E495 /* Core */,
@@ -314,6 +318,7 @@
 			buildConfigurationList = BCEC0721085D110292842817 /* Build configuration list for PBXNativeTarget "AIConversationTests" */;
 			buildPhases = (
 				2E956D7453AB7EFCE4E14C63 /* Sources */,
+				076D7CCC5CD5B59ACE81369B /* Resources */,
 			);
 			buildRules = (
 			);
@@ -374,11 +379,20 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		076D7CCC5CD5B59ACE81369B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DF9E1A4223146BDF4ED44418 /* tasks.html in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		63779851B50E41C35AC646E1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				8DCC78DFC4CCA4FEFC2753A7 /* Assets.xcassets in Resources */,
+				A9300C13E46942A3CFF9F731 /* incoming-call.caf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -387,7 +401,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D0BC20897AEA7245DE6F2E00 /* Assets.xcassets in Resources */,
-				A91C0DE5B7F24A6E8D3011C2 /* incoming-call.caf in Resources */,
+				FBBF031201CE582A6072156A /* incoming-call.caf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -552,7 +566,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = jp.co.sholab.aiconversation;
 				PRODUCT_NAME = AIConversation;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -593,7 +607,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = KVL993W659;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -609,6 +623,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "AIと会話";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "あなたの声を聞き取って、AIと会話するためにマイクを使います。";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "話した言葉を文字にするために音声認識を使います。端末の中で認識できないときは、Apple のサーバへ音声を送ります。";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
@@ -641,7 +656,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = jp.co.sholab.aiconversation;
 				PRODUCT_NAME = AIConversation;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -739,7 +754,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = KVL993W659;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -761,6 +776,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "AIと会話";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "あなたの声を聞き取って、AIと会話するためにマイクを使います。";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "話した言葉を文字にするために音声認識を使います。端末の中で認識できないときは、Apple のサーバへ音声を送ります。";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;

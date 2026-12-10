@@ -1,9 +1,9 @@
 import Foundation
 
-/// アプリに入っている APIキーで話せる、1日の時間。自分のキーを入れた端末では使わない。
+/// アプリの利用枠で話せる、1日の時間。
 struct DailyTalkAllowance: Equatable, Sendable {
     static let limit: TimeInterval = 15 * 60
-    static let exhaustedMessage = "今日の15分を使い切りました。設定で自分の Gemini APIキーを入れると、この端末では上限なく話せます。"
+    static let exhaustedMessage = "今日の15分を使い切りました。日付が変わると、また話せます。"
 
     /// `yyyy-MM-dd`。空なら、まだその日の記録がない。
     var day: String
@@ -30,13 +30,6 @@ struct DailyTalkAllowance: Equatable, Sendable {
         var current = normalized(at: date, calendar: calendar)
         current.usedSeconds = min(Self.limit, current.usedSeconds + seconds)
         self = current
-    }
-
-    /// 設定にキーが入っていれば、アプリへ埋め込んだキーと同じでも上限を外す。
-    /// 空のときだけ、埋め込んだキーの1日15分を使う。
-    static func usesOwnKey(typed: String, bundled: String) -> Bool {
-        _ = bundled
-        return !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     /// 残っているあいだだけ出す短い表示。使い切りは、説明の文のほうに任せる。

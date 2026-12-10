@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import Security
 
-/// 利用者が変えられる設定。UserDefaults（APIキーだけはキーチェーン）に保存する。
+/// 利用者が変えられる設定。UserDefaults に保存する。
 @MainActor
 @Observable
 final class AppSettings {
@@ -30,7 +30,6 @@ final class AppSettings {
     var playThroughReceiver: Bool { didSet { defaults.set(playThroughReceiver, forKey: Keys.playThroughReceiver) } }
     var modelName: String { didSet { defaults.set(modelName, forKey: Keys.modelName) } }
     var commonVariant: CommonModelVariant { didSet { defaults.set(commonVariant.rawValue, forKey: Keys.commonVariant) } }
-    var apiKeyOverride: String { didSet { Keychain.set(apiKeyOverride, for: Keys.apiKey) } }
     /// 文字を Google の Gemini へ送ってよいか。オフのあいだは会話を始めない。
     var allowsGeminiSharing: Bool { didSet { defaults.set(allowsGeminiSharing, forKey: Keys.geminiConsent) } }
 
@@ -48,20 +47,16 @@ final class AppSettings {
         playThroughReceiver = defaults.bool(forKey: Keys.playThroughReceiver)
         modelName = defaults.string(forKey: Keys.modelName) ?? ""
         commonVariant = defaults.string(forKey: Keys.commonVariant).flatMap(CommonModelVariant.init(rawValue:)) ?? .float32
-        apiKeyOverride = Keychain.get(Keys.apiKey) ?? ""
         allowsGeminiSharing = defaults.bool(forKey: Keys.geminiConsent)
+        // 以前の版でキーチェーンに残した利用者のキーは、もう使わない。
+        Keychain.delete(Keys.removedAPIKey)
     }
 
-    /// 設定画面に APIキーが入っている。入っていれば1日15分の上限は外す。
-    var hasOwnAPIKey: Bool {
-        DailyTalkAllowance.usesOwnKey(typed: apiKeyOverride, bundled: BundledSecrets.geminiAPIKey)
-    }
+    /// 利用者のキーでは解放しない。会話は常にアプリの利用枠で、1日15分まで。
+    var hasOwnAPIKey: Bool { false }
 
-    /// 使う APIキー：設定画面の入力 → ビルド時に埋め込んだキー の順。
-    var effectiveAPIKey: String {
-        let typed = apiKeyOverride.trimmingCharacters(in: .whitespacesAndNewlines)
-        return typed.isEmpty ? BundledSecrets.geminiAPIKey : typed
-    }
+    /// ビルド時に埋め込んだキーだけを使う。
+    var effectiveAPIKey: String { BundledSecrets.geminiAPIKey }
 
     var effectiveModel: String {
         let typed = modelName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -87,7 +82,7 @@ final class AppSettings {
         static let playThroughReceiver = "playThroughReceiver"
         static let modelName = "modelName"
         static let commonVariant = "commonVariant"
-        static let apiKey = "geminiAPIKey"
+        static let removedAPIKey = "geminiAPIKey"
         static let geminiConsent = "allowsGeminiSharing"
     }
 }
@@ -109,27 +104,10 @@ enum BundledSecrets {
 enum Keychain {
     private static let service = "jp.co.sholab.aiconversation"
 
-    static func get(_ account: String) -> String? {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                    kSecAttrService as String: service,
-                                    kSecAttrAccount as String: account,
-                                    kSecReturnData as String: true,
-                                    kSecMatchLimit as String: kSecMatchLimitOne]
-        var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-              let data = item as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
-    }
-
-    static func set(_ value: String, for account: String) {
+    static func delete(_ account: String) {
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
                                     kSecAttrService as String: service,
                                     kSecAttrAccount as String: account]
         SecItemDelete(query as CFDictionary)
-        guard !value.isEmpty else { return }
-        var attributes = query
-        attributes[kSecValueData as String] = Data(value.utf8)
-        attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        SecItemAdd(attributes as CFDictionary, nil)
     }
 }

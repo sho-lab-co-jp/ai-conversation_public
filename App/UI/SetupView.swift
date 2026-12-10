@@ -35,8 +35,8 @@ struct SetupView: View {
                             state: engine.setup.warmUp)
                     Divider()
                     StepRow(title: "頭：\(engine.settings.effectiveModel)",
-                            detail: engine.hasAPIKey ? "APIキー：設定済み" : "APIキー：未設定（設定画面で入力できます）",
-                            state: engine.hasAPIKey ? .done : .failed("APIキーがありません"))
+                            detail: engine.hasAPIKey ? "接続できます" : "接続の準備ができていません",
+                            state: engine.hasAPIKey ? .done : .failed("接続の準備ができていません"))
                 }
                 .padding(.horizontal, 16)
                 .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.panel))

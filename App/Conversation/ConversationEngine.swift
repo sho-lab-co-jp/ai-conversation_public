@@ -115,7 +115,7 @@ final class ConversationEngine {
     }
     /// いまの会話で使ったトークン数。会話を終えると、概算の金額になる。
     private(set) var sessionUsage = GeminiUsage()
-    /// アプリのキーで、その日に会話していた時間。自分のキーがある端末では数えない。
+    /// その日に会話していた時間。自己テストは数えない。
     private var allowance = DailyTalkAllowanceStore.load()
     @ObservationIgnored private var allowanceMark: TimeInterval?
     @ObservationIgnored private var stoppingForAllowance = false
